@@ -1,0 +1,111 @@
+/* src/App.css */
+
+.app-container {
+  min-height: 100vh;
+  background-color: #121212;
+  color: white;
+  font-family: sans-serif;
+  padding-bottom: 80px;
+}
+
+.main-content {
+  max-width: 1200px;
+  margin: 16px auto 0;
+  padding: 0 16px 40px;
+}
+
+/* Phần Bộ lọc */
+.filter-section {
+  margin-bottom: 24px;
+}
+
+.filter-title {
+  font-weight: 600;
+  margin-bottom: 12px;
+  color: #d1d5db;
+}
+
+.filter-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 14px;
+}
+
+.btn-filter {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid #374151;
+  background-color: #242424;
+  padding: 6px 16px;
+  border-radius: 4px;
+  cursor: pointer;
+  color: white;
+  transition: border-color 0.2s;
+}
+
+.btn-filter:hover {
+  border-color: #6b7280;
+}
+
+/* Phần Tiêu đề danh mục */
+.section-title {
+  font-size: 20px;
+  font-weight: bold;
+  margin-bottom: 16px;
+  text-transform: uppercase;
+  color: #ee0033;
+  border-bottom: 1px solid #1f2937;
+  padding-bottom: 8px;
+  scroll-margin-top: 128px;
+}
+
+/* Lưới hiển thị Sản phẩm */
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+  margin-bottom: 48px;
+}
+
+.product-grid.last {
+  margin-bottom: 0;
+}
+
+@media (min-width: 768px) {
+  .product-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .product-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* Nút liên hệ góc dưới */
+.floating-contact {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background-color: #ee0033;
+  color: white;
+  padding: 12px 24px;
+  border-radius: 9999px;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  box-shadow: 0 10px 15px -3px rgba(238, 0, 51, 0.3);
+  z-index: 50;
+  transition: all 0.2s;
+  border: none;
+}
+
+.floating-contact:hover {
+  background-color: #b91c1c;
+  transform: scale(1.05);
+}
