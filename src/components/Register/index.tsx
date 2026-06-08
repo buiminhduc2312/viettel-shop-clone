@@ -1,7 +1,4 @@
 import { useState } from "react";
-import { auth, db } from "../../firebase";
-import { createUserWithEmailAndPassword } from "firebase/auth";
-import { doc, setDoc } from "firebase/firestore";
 import "./Register.css";
 
 const Register = ({ onBack, onGoToLogin }: { onBack: () => void; onGoToLogin: () => void }) => {
@@ -12,35 +9,43 @@ const Register = ({ onBack, onGoToLogin }: { onBack: () => void; onGoToLogin: ()
 
   const handleRegister = async () => {
     if (!name || !email || !password) {
-      alert(" Vui lòng điền đầy đủ thông tin!");
+      alert("Vui lòng điền đầy đủ thông tin!");
       return;
     }
 
     setIsLoading(true);
     try {
-      // 1. Tạo tài khoản trên Firebase
-      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-      const user = userCredential.user;
+      const nameParts = name.trim().split(" ");
+      const firstName = nameParts[0];
+      const lastName = nameParts.length > 1 ? nameParts.slice(1).join(" ") : firstName;
 
-      // 2. Lưu thêm thông tin
-      await setDoc(doc(db, "users", user.uid), {
-        uid: user.uid,
-        name: name,
-        email: email,
-        createdAt: new Date().toISOString(),
+      const response = await fetch("http://localhost:3000/users/register", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email: email,
+          password: password,
+          username: email,
+          firstName: firstName,
+          lastName: lastName,
+          first_name: firstName,
+          last_name: lastName,
+        }),
       });
 
-      alert(` Đăng ký thành công!\nChào mừng ${name} đến với Viettel Store.`);
-      onBack();
-    } catch (error: any) {
-      console.error(error);
-      if (error.code === "auth/email-already-in-use") {
-        alert(" Email này đã được đăng ký bởi tài khoản khác!");
-      } else if (error.code === "auth/weak-password") {
-        alert(" Mật khẩu phải có ít nhất 6 ký tự!");
+      const data = await response.json();
+
+      if (response.ok) {
+        alert(`Đăng ký thành công!\nChào mừng ${name} đến với Viettel Store.`);
+        onGoToLogin();
       } else {
-        alert(" Đăng ký thất bại: " + error.message);
+        alert("Đăng ký thất bại: " + (data.message || "Kiểm tra lại dữ liệu"));
       }
+    } catch (error) {
+      console.error(error);
+      alert("Không thể kết nối đến máy chủ.");
     } finally {
       setIsLoading(false);
     }
@@ -55,7 +60,7 @@ const Register = ({ onBack, onGoToLogin }: { onBack: () => void; onGoToLogin: ()
         <input
           type="text"
           className="form-input"
-          placeholder="Nhập họ tên của bạn"
+          placeholder="Nhập họ tên"
           value={name}
           onChange={(e) => setName(e.target.value)}
           disabled={isLoading}
@@ -67,7 +72,7 @@ const Register = ({ onBack, onGoToLogin }: { onBack: () => void; onGoToLogin: ()
         <input
           type="email"
           className="form-input"
-          placeholder="Nhập email của bạn"
+          placeholder="Nhập email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           disabled={isLoading}
@@ -79,7 +84,7 @@ const Register = ({ onBack, onGoToLogin }: { onBack: () => void; onGoToLogin: ()
         <input
           type="password"
           className="form-input"
-          placeholder="Nhập mật khẩu (tối thiểu 6 ký tự)"
+          placeholder="Nhập mật khẩu"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           disabled={isLoading}
