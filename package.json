@@ -18,7 +18,6 @@
     "@tqc-solution/design-system": "^0.2.4",
     "axios": "^1.12.0",
     "dayjs": "^1.11.19",
-    "firebase": "^12.14.0",
     "lucide-react": "^1.17.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
