@@ -5,7 +5,6 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
 import { useLoading } from "../../contexts/LoadingContext";
 import { useLogin } from "../../hooks/useAuthHooks";
-import { OApi } from "../../services/apiClient";
 import { AUTH_TOKEN_KEY, AUTH_TOKEN_LEGACY_KEY, consumeAuthMessage } from "../../utils/authSession";
 import { normalizeUser } from "../../utils/userNormalizer";
 import "./Login.css";
@@ -60,19 +59,6 @@ const Login = () => {
         }
         saveUserToContext(loginUserData);
         queryClient.setQueryData(["userProfile"], loginUserData);
-
-        // Đồng bộ thông tin người dùng sau đăng nhập, nhưng không chặn phiên nếu API hồ sơ lỗi.
-        try {
-          const profileUser = normalizeUser(await OApi.auth.getMe());
-          // Không ghi đè user đăng nhập bằng payload hồ sơ rỗng nếu API hồ sơ khác shape.
-          if (profileUser.email || profileUser.id) {
-            saveUserToContext(profileUser);
-            queryClient.setQueryData(["userProfile"], profileUser);
-            await queryClient.invalidateQueries({ queryKey: ["getMe"] });
-          }
-        } catch (profileError) {
-          console.error("Không thể đồng bộ hồ sơ sau đăng nhập:", profileError);
-        }
 
         setEmail("");
         setPassword("");
