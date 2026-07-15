@@ -1,178 +1,117 @@
 import { useState } from "react";
 import { ArrowLeft, Trash2, ShoppingBag } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
-const Cart = ({ cartItems, onBack, onRemoveItem, onClearCart, onIncreaseQuantity }: any) => {
-  // Công tắc bật/tắt bảng xác nhận thanh toán
+import { useCart } from "../../contexts/CartContext";
+import { useCreateOrder } from "../../hooks/useCartHooks";
+import type { CartItem } from "../../types";
+import "./Cart.css";
+
+const Cart = () => {
+  const navigate = useNavigate();
+  const { cartItems, handleAddToCart, handleRemoveFromCart, handleClearCart } = useCart();
   const [showConfirm, setShowConfirm] = useState(false);
+  const [checkoutError, setCheckoutError] = useState("");
+  const { mutateAsync: createOrder, isPending: isCreatingOrder } = useCreateOrder();
 
-  const calculateTotal = () => {
-    return cartItems.reduce((total: number, item: any) => {
-      const priceStr = item.product.price || "0";
-      const priceNum = parseInt(priceStr.replace(/\D/g, "")) || 0;
-      return total + priceNum * item.quantity;
-    }, 0);
+  const getProductPrice = (item: CartItem) => {
+    const rawPrice = item.product.price;
+    return typeof rawPrice === "number"
+      ? rawPrice
+      : parseInt((rawPrice || "0").replace(/\D/g, ""), 10) || 0;
   };
 
-  const handleConfirmBuy = () => {
-    alert("Thanh toán thành công! Cảm ơn quý khách đã mua hàng.");
-    setShowConfirm(false); // Đóng bảng xác nhận
-    onClearCart();
+  const calculateTotal = () =>
+    cartItems.reduce((total: number, item: CartItem) => total + getProductPrice(item) * item.quantity, 0);
+
+  const handleConfirmBuy = async () => {
+    try {
+      setCheckoutError("");
+
+      // Snapshot current cart items into the backend order payload before any client-side cleanup happens.
+      const products = cartItems.map((item: CartItem) => ({
+        productId: String(item.product.id),
+        name: item.product.name,
+        image: item.product.image || "",
+        price: getProductPrice(item),
+        quantity: item.quantity,
+      }));
+
+      await createOrder({ products });
+
+      // Only clear local cart after the order is stored; the backend order flow already consumes reserved cart stock.
+      setShowConfirm(false);
+      handleClearCart({ skipServerSync: true });
+
+      // Navigate user to Order History after successful checkout and hand off a toast message to that screen.
+      navigate("/orders", {
+        state: {
+          successMessage: "Đặt hàng thành công!",
+        },
+      });
+    } catch (error: any) {
+      setCheckoutError(error.response?.data?.message || "Đặt hàng thất bại. Vui lòng thử lại.");
+    }
   };
 
   return (
-    <div
-      style={{
-        padding: "40px 20px",
-        maxWidth: "1000px",
-        margin: "0 auto",
-        color: "#fff",
-        minHeight: "80vh",
-        position: "relative",
-      }}
-    >
-      <button
-        onClick={onBack}
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: "8px",
-          background: "none",
-          border: "none",
-          color: "#ee0033",
-          fontSize: "16px",
-          cursor: "pointer",
-          marginBottom: "20px",
-          fontWeight: "bold",
-        }}
-      >
+    <div className="cart-container">
+      <button onClick={() => navigate("/")} className="cart-back-btn">
         <ArrowLeft size={20} /> Tiếp tục mua sắm
       </button>
 
-      <h1
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: "10px",
-          borderBottom: "1px solid #333",
-          paddingBottom: "20px",
-        }}
-      >
+      <h1 className="cart-title">
         <ShoppingBag size={28} color="#ee0033" /> Giỏ hàng của bạn
       </h1>
 
+      {checkoutError && <div className="cart-inline-message error">{checkoutError}</div>}
+
       {cartItems.length === 0 ? (
-        <div
-          style={{
-            textAlign: "center",
-            padding: "60px 0",
-            backgroundColor: "#1a1a1a",
-            borderRadius: "12px",
-            marginTop: "20px",
-          }}
-        >
-          <ShoppingBag size={64} style={{ opacity: 0.2, marginBottom: "20px" }} />
+        <div className="cart-empty">
+          <ShoppingBag size={64} className="cart-empty-icon" />
           <h3>Giỏ hàng đang trống</h3>
-          <p style={{ color: "#888", marginBottom: "20px" }}>Bạn chưa chọn sản phẩm nào để mua.</p>
-          <button
-            onClick={onBack}
-            style={{
-              padding: "12px 24px",
-              backgroundColor: "#ee0033",
-              color: "#fff",
-              border: "none",
-              borderRadius: "8px",
-              fontSize: "16px",
-              cursor: "pointer",
-              fontWeight: "bold",
-            }}
-          >
+          <p>Bạn chưa chọn sản phẩm nào để mua.</p>
+          <button onClick={() => navigate("/")} className="btn-return-home">
             Quay lại trang chủ
           </button>
         </div>
       ) : (
-        <div style={{ display: "flex", gap: "30px", marginTop: "20px", flexWrap: "wrap" }}>
-          {/* CỘT TRÁI: DANH SÁCH GIỎ HÀNG */}
-          <div style={{ flex: "1 1 600px" }}>
-            <div style={{ backgroundColor: "#1a1a1a", borderRadius: "12px", padding: "20px" }}>
-              {cartItems.map((item: any, index: number) => (
-                <div
-                  key={index}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "20px",
-                    padding: "15px 0",
-                    borderBottom: index < cartItems.length - 1 ? "1px solid #333" : "none",
-                  }}
-                >
+        <div className="cart-content-wrapper">
+          <div className="cart-left-column">
+            <div className="cart-items-list">
+              {cartItems.map((item: CartItem, index: number) => (
+                <div key={index} className="cart-item">
                   <img
                     src={item.product.image || "https://via.placeholder.com/80"}
                     alt={item.product.name}
-                    style={{
-                      width: "80px",
-                      height: "80px",
-                      objectFit: "contain",
-                      backgroundColor: "#fff",
-                      borderRadius: "8px",
-                      padding: "5px",
-                    }}
+                    className="cart-item-image"
                   />
 
-                  <div style={{ flex: 1 }}>
-                    <h4 style={{ margin: "0 0 10px 0", fontSize: "16px" }}>{item.product.name}</h4>
-                    <div style={{ color: "#ee0033", fontWeight: "bold" }}>{item.product.price}</div>
+                  <div className="cart-item-info">
+                    <h4>{item.product.name}</h4>
+                    <div className="cart-item-price">{item.product.price}</div>
                   </div>
 
-                  <div
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "15px",
-                      backgroundColor: "#242424",
-                      padding: "5px 10px",
-                      borderRadius: "8px",
-                    }}
-                  >
+                  <div className="quantity-controls">
                     <button
-                      onClick={() => onRemoveItem(item.product.id)}
-                      style={{
-                        background: "none",
-                        border: "none",
-                        color: "#fff",
-                        fontSize: "18px",
-                        cursor: "pointer",
-                        width: "24px",
-                      }}
+                      onClick={() => handleRemoveFromCart(item.product.id)}
+                      className="btn-qty"
                     >
                       -
                     </button>
-                    <span style={{ fontWeight: "bold" }}>{item.quantity}</span>
-                    <button
-                      onClick={() => onIncreaseQuantity(item.product)}
-                      style={{
-                        background: "none",
-                        border: "none",
-                        color: "#fff",
-                        fontSize: "18px",
-                        cursor: "pointer",
-                        width: "24px",
-                      }}
-                    >
+                    <span className="qty-value">{item.quantity}</span>
+                    <button onClick={() => handleAddToCart(item.product)} className="btn-qty">
                       +
                     </button>
                   </div>
 
                   <button
                     onClick={() => {
-                      for (let i = 0; i < item.quantity; i++) onRemoveItem(item.product.id);
+                      for (let i = 0; i < item.quantity; i += 1) {
+                        handleRemoveFromCart(item.product.id);
+                      }
                     }}
-                    style={{
-                      background: "none",
-                      border: "none",
-                      color: "#888",
-                      cursor: "pointer",
-                      padding: "10px",
-                    }}
+                    className="btn-delete-item"
                   >
                     <Trash2 size={20} />
                   </button>
@@ -180,160 +119,54 @@ const Cart = ({ cartItems, onBack, onRemoveItem, onClearCart, onIncreaseQuantity
               ))}
             </div>
 
-            <div style={{ marginTop: "20px", textAlign: "right" }}>
+            <div className="clear-cart-wrapper">
               <button
                 onClick={() => {
-                  if (window.confirm("Sếp có chắc muốn dọn sạch giỏ hàng không?")) onClearCart();
+                  if (window.confirm("Bạn có chắc muốn dọn sạch giỏ hàng không?")) {
+                    handleClearCart();
+                  }
                 }}
-                style={{
-                  background: "none",
-                  border: "1px solid #888",
-                  color: "#888",
-                  padding: "10px 20px",
-                  borderRadius: "8px",
-                  cursor: "pointer",
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: "8px",
-                }}
+                className="btn-clear-cart"
               >
                 <Trash2 size={16} /> Xóa hết giỏ hàng
               </button>
             </div>
           </div>
 
-          {/* CỘT PHẢI: THANH TOÁN */}
-          <div style={{ flex: "1 1 300px" }}>
-            <div
-              style={{
-                backgroundColor: "#1a1a1a",
-                borderRadius: "12px",
-                padding: "20px",
-                position: "sticky",
-                top: "20px",
-              }}
-            >
-              <h3 style={{ marginTop: 0, borderBottom: "1px solid #333", paddingBottom: "15px" }}>
-                Thông tin đơn hàng
-              </h3>
+          <div className="cart-right-column">
+            <div className="cart-summary-box">
+              <h3>Thông tin đơn hàng</h3>
 
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  margin: "20px 0",
-                  color: "#aaa",
-                }}
-              >
+              <div className="summary-row">
                 <span>Tổng số lượng:</span>
                 <span>
-                  {cartItems.reduce((total: number, item: any) => total + item.quantity, 0)} sản
-                  phẩm
+                  {cartItems.reduce((total: number, item: CartItem) => total + item.quantity, 0)}{" "}
+                  sản phẩm
                 </span>
               </div>
 
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  margin: "20px 0",
-                  fontSize: "18px",
-                  fontWeight: "bold",
-                }}
-              >
+              <div className="summary-row total">
                 <span>Tổng cộng:</span>
-                <span style={{ color: "#ee0033" }}>
-                  {calculateTotal().toLocaleString("vi-VN")} ₫
-                </span>
+                <span className="total-price">{calculateTotal().toLocaleString("vi-VN")} ₫</span>
               </div>
 
-              <button
-                onClick={() => setShowConfirm(true)}
-                style={{
-                  width: "100%",
-                  padding: "16px",
-                  backgroundColor: "#ee0033",
-                  color: "#fff",
-                  border: "none",
-                  borderRadius: "8px",
-                  fontSize: "16px",
-                  fontWeight: "bold",
-                  cursor: "pointer",
-                  transition: "0.3s",
-                }}
-                onMouseOver={(e) => (e.currentTarget.style.backgroundColor = "#c40029")}
-                onMouseOut={(e) => (e.currentTarget.style.backgroundColor = "#ee0033")}
-              >
-                THANH TOÁN
+              <button onClick={() => setShowConfirm(true)} className="btn-checkout" disabled={isCreatingOrder}>
+                {isCreatingOrder ? "ĐANG XỬ LÝ..." : "THANH TOÁN"}
               </button>
             </div>
           </div>
         </div>
       )}
 
-      {/* === BẢNG MODAL XÁC NHẬN THANH TOÁN === */}
       {showConfirm && (
-        <div
-          style={{
-            position: "fixed",
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            backgroundColor: "rgba(0,0,0,0.7)",
-            display: "flex",
-            justifyContent: "center",
-            alignItems: "center",
-            zIndex: 999,
-          }}
-        >
-          <div
-            style={{
-              backgroundColor: "#242424",
-              padding: "30px",
-              borderRadius: "8px",
-              width: "400px",
-              textAlign: "center",
-              border: "1px solid #444",
-              boxShadow: "0 10px 25px rgba(0,0,0,0.5)",
-            }}
-          >
-            <h3 style={{ marginTop: 0, marginBottom: "25px", fontSize: "20px", color: "#fff" }}>
-              Bạn muốn thanh toán đơn hàng này chứ?
-            </h3>
-
-            <div style={{ display: "flex", justifyContent: "center", gap: "20px" }}>
-              <button
-                onClick={handleConfirmBuy}
-                style={{
-                  flex: 1,
-                  padding: "12px",
-                  backgroundColor: "#28a745",
-                  color: "white",
-                  border: "none",
-                  borderRadius: "6px",
-                  fontSize: "16px",
-                  fontWeight: "bold",
-                  cursor: "pointer",
-                }}
-              >
-                Có
+        <div className="modal-overlay">
+          <div className="modal-box">
+            <h3>Bạn muốn thanh toán đơn hàng này chứ?</h3>
+            <div className="modal-buttons">
+              <button onClick={handleConfirmBuy} className="btn-confirm-yes" disabled={isCreatingOrder}>
+                {isCreatingOrder ? "ĐANG XỬ LÝ..." : "Có"}
               </button>
-
-              <button
-                onClick={() => setShowConfirm(false)}
-                style={{
-                  flex: 1,
-                  padding: "12px",
-                  backgroundColor: "#dc3545",
-                  color: "white",
-                  border: "none",
-                  borderRadius: "6px",
-                  fontSize: "16px",
-                  fontWeight: "bold",
-                  cursor: "pointer",
-                }}
-              >
+              <button onClick={() => setShowConfirm(false)} className="btn-confirm-no" disabled={isCreatingOrder}>
                 Không
               </button>
             </div>

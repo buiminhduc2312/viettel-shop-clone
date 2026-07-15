@@ -1,0 +1,32 @@
+.wishlist-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 40px 20px;
+  min-height: 70vh;
+}
+
+.wishlist-header {
+  margin-bottom: 28px;
+}
+
+.wishlist-header p {
+  margin: 0;
+  color: #ee0033;
+  font-weight: 800;
+}
+
+.wishlist-header h1 {
+  margin: 8px 0 0;
+  color: #ffffff;
+  font-size: 32px;
+}
+
+.wishlist-empty {
+  background: #1a1a1a;
+  border: 1px solid #343434;
+  border-radius: 14px;
+  color: #d1d5db;
+  padding: 32px 20px;
+  text-align: center;
+  font-weight: 700;
+}

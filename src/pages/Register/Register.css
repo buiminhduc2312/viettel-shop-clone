@@ -1,56 +1,104 @@
+/* src/pages/Register/Register.css */
+.register-page {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 70vh; /* Tạo khoảng cách với Header và Footer */
+  padding: 40px 20px;
+}
+
 .register-container {
-  max-width: 400px;
-  margin: 40px auto;
-  padding: 32px;
-  background-color: #1a1a1a;
-  border: 1px solid #374151;
+  background-color: #111111; /* Đen nhạt hơn nền tổng thể để làm nổi khối */
+  border: 1px solid #333333;
   border-radius: 8px;
+  padding: 40px;
+  width: 100%;
+  max-width: 450px;
 }
 
 .register-title {
+  color: #ee0033; /* Đỏ Viettel */
   text-align: center;
-  color: white;
   font-size: 24px;
-  margin-bottom: 24px;
+  margin-bottom: 30px;
+  font-weight: bold;
 }
 
 .form-group {
-  margin-bottom: 16px;
+  margin-bottom: 20px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
 }
 
-.form-label {
+.form-group label {
+  color: #cccccc;
   font-size: 14px;
-  color: #d1d5db;
+  margin-bottom: 8px;
+  font-weight: 500;
 }
 
-.form-input {
-  padding: 10px 12px;
-  border-radius: 4px;
-  border: 1px solid #4b5563;
-  background-color: #242424;
-  color: white;
-  outline: none;
-}
-
-.form-input:focus {
-  border-color: #ee0033;
-}
-
-.btn-submit {
+/* Đây chính là phần làm cho ô input hiện ra */
+.form-group input {
   width: 100%;
-  padding: 12px;
+  padding: 12px 15px;
+  background-color: #222222; /* Xám đen */
+  border: 1px solid #444444; /* Viền nổi */
+  color: #ffffff; /* Chữ gõ vào màu trắng */
+  border-radius: 6px;
+  outline: none;
+  font-size: 14px;
+  transition: border-color 0.3s ease;
+}
+
+.form-group input:focus {
+  border-color: #ee0033; /* Đổi màu viền khi đang gõ */
+}
+
+.form-validation-message {
+  margin-top: 6px;
+  color: #ff9aa5;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.register-btn {
+  width: 100%;
+  padding: 14px;
   background-color: #ee0033;
   color: white;
   border: none;
-  border-radius: 4px;
+  border-radius: 6px;
+  font-size: 16px;
   font-weight: bold;
   cursor: pointer;
-  margin-top: 16px;
+  margin-top: 10px;
+  transition: background-color 0.3s ease;
 }
 
-.btn-submit:hover {
-  background-color: #b91c1c;
+.register-btn:hover {
+  background-color: #cc002b;
+}
+
+.register-links {
+  margin-top: 25px;
+  text-align: center;
+  font-size: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.register-links p {
+  color: #aaaaaa;
+  margin: 0;
+}
+
+.link-highlight {
+  color: #ee0033;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.link-highlight:hover {
+  text-decoration: underline;
 }

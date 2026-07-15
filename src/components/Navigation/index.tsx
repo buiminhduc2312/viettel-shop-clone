@@ -1,46 +1,39 @@
 import { Smartphone, Laptop, Tablet, Watch, Headphones } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+
 import "./Navigation.css";
+import { getCategoryLabel } from "../../utils/categoryLabel";
+
+const categories = [
+  { icon: Smartphone, slug: "dien-thoai" },
+  { icon: Laptop, slug: "laptop" },
+  { icon: Tablet, slug: "may-tinh-bang" },
+  { icon: Watch, slug: "dong-ho-thong-minh" },
+  { icon: Headphones, slug: "phu-kien" },
+] as const;
 
 const Navigation = () => {
-  // Smooth Scroll
-  const scrollToSection = (id: string) => {
-    const element = document.getElementById(id);
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth" });
-    }
-  };
+  const navigate = useNavigate();
 
   return (
     <nav className="nav-container">
       <div className="nav-wrapper">
-        {/* Nút Điện thoại */}
-        <div
-          onClick={() => scrollToSection("section-dienthoai")}
-          className="nav-item nav-item-bold"
-        >
-          <Smartphone size={18} /> Điện thoại
-        </div>
-
-        {/* Nút Laptop */}
-        <div onClick={() => scrollToSection("section-laptop")} className="nav-item nav-item-bold">
-          <Laptop size={18} /> Laptop
-        </div>
-
-        {/* Nút Máy tính bảng */}
-        <div
-          onClick={() => scrollToSection("section-maytinhbang")}
-          className="nav-item nav-item-bold"
-        >
-          <Tablet size={18} /> Máy tính bảng
-        </div>
-
-        {/* Các danh mục khác */}
-        <div className="nav-item">
-          <Watch size={18} /> Đồng hồ thông minh
-        </div>
-        <div className="nav-item">
-          <Headphones size={18} /> Phụ kiện
-        </div>
+        {categories.map(({ icon: Icon, slug }) => (
+          <button
+            key={slug}
+            type="button"
+            onClick={() => navigate(`/products?category=${slug}`)}
+            className="nav-item nav-item-bold"
+            style={{
+              background: "transparent",
+              border: "none",
+              padding: 0,
+              font: "inherit",
+            }}
+          >
+            <Icon size={18} /> {getCategoryLabel(slug)}
+          </button>
+        ))}
       </div>
     </nav>
   );

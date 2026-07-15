@@ -1,0 +1,113 @@
+/* ProductSection.css */
+
+.product-section {
+  padding: 20px 0;
+  width: 100%;
+}
+
+.product-section-title {
+  font-size: 24px;
+  color: #ffffff; /* Chữ màu trắng trên nền đen */
+  margin-bottom: 20px;
+  text-transform: uppercase;
+  font-weight: bold;
+}
+
+/* Ép khung Grid: Chia 4 cột đều nhau */
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+
+/* Từng thẻ sản phẩm */
+.product-card {
+  background-color: #1a1a1a; /* Nền thẻ hơi xám đen để nổi bật trên nền đen */
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+  border: 1px solid #333;
+}
+
+.product-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 4px 15px rgba(255, 255, 255, 0.1);
+  border-color: #ee4d2d; /* Đổi viền sang đỏ khi di chuột vào */
+}
+
+/* KHU VỰC ẢNH: Ép tất cả ảnh cao đúng 250px, không bị méo */
+.product-image-box {
+  width: 100%;
+  height: 250px;
+  background-color: #ffffff; /* Ảnh thường có nền trắng, lót nền trắng cho đẹp */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.product-image {
+  max-width: 90%;
+  max-height: 90%;
+  object-fit: contain; /* Thu phóng ảnh vừa vặn khung, tuyệt đối không làm méo ảnh */
+  transition: transform 0.3s ease;
+}
+
+.product-card:hover .product-image {
+  transform: scale(1.05); /* Zoom nhẹ ảnh khi hover */
+}
+
+/* Thông tin chữ bên dưới */
+.product-info {
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1; /* Đẩy nút thêm vào giỏ xuống tít dưới đáy */
+  gap: 8px;
+}
+
+.product-name {
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 15px;
+  line-height: 1.4;
+  /* Giới hạn tên sản phẩm ở 2 dòng, dài quá tự có dấu ... */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.product-name:hover {
+  color: #ee4d2d;
+}
+
+.product-price {
+  color: #ee4d2d; /* Màu đỏ nổi bật */
+  font-weight: 700;
+  font-size: 16px;
+  margin-bottom: 10px;
+}
+
+/* Nút Thêm vào giỏ */
+.btn-add-to-cart {
+  margin-top: auto; /* Tự động ép xuống sát đáy thẻ */
+  background-color: transparent;
+  color: #ffffff;
+  border: 1px solid #555;
+  padding: 8px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.2s ease;
+}
+
+.btn-add-to-cart:hover {
+  background-color: #ee4d2d;
+  border-color: #ee4d2d;
+  color: #ffffff;
+}

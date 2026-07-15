@@ -1,52 +1,50 @@
-import { Plus, Minus } from 'lucide-react';
-import './ProductCard.css';
-
-interface Product {
-  id: number;
-  name: string;
-  price: string;
-  oldPrice: string;
-  image: string;
-  discount: string;
-  promoText: string;
-}
+import React from "react";
+import { useNavigate } from "react-router-dom";
+import { ShoppingCart } from "lucide-react";
+import type { Product } from "../../types";
+import "./ProductCard.css";
 
 interface ProductCardProps {
   product: Product;
-  onAddToCart: () => void;
-  onRemoveFromCart: () => void;
+  // Khai báo chuẩn type cho 2 hàm nhận từ cha truyền xuống
+  onAddToCart?: (e: React.MouseEvent) => void;
+  onRemoveFromCart?: (e: React.MouseEvent) => void;
 }
 
-const ProductCard = ({ product, onAddToCart, onRemoveFromCart }: ProductCardProps) => {
+const ProductCard = ({ product, onAddToCart }: ProductCardProps) => {
+  const navigate = useNavigate();
+
+  // Bấm vào card chuyển sang trang chi tiết
+  const handleCardClick = () => {
+    navigate(`/product/${product.id}`);
+  };
+
   return (
-    <div className="product-card">
-      <div className="discount-badge">{product.discount}</div>
-
+    <div className="product-card" onClick={handleCardClick}>
       <div className="product-image-container">
-        <img src={product.image} alt={product.name} className="product-image" />
+        <img
+          src={product.image || "https://via.placeholder.com/200"}
+          alt={product.name}
+          className="product-image"
+        />
+        {product.discount && <span className="product-discount">-{product.discount}</span>}
       </div>
 
-      <h3 className="product-name">{product.name}</h3>
-      
-      <div className="price-container">
-        <span className="current-price">{product.price}</span>
-        <span className="old-price">{product.oldPrice}</span>
-      </div>
+      <div className="product-info">
+        <h3 className="product-name">{product.name}</h3>
+        <div className="product-price-container">
+          <span className="product-price">{product.price}</span>
+          {product.oldPrice && <span className="product-old-price">{product.oldPrice}</span>}
+        </div>
 
-      <div className="card-actions">
-        <button 
-          onClick={(e) => { e.stopPropagation(); onRemoveFromCart(); }}
-          className="btn-card btn-remove"
-        >
-          <Minus size={16} className="btn-icon" /> <span>Xóa</span>
-        </button>
-
-        <button 
-          onClick={(e) => { e.stopPropagation(); onAddToCart(); }}
-          className="btn-card btn-add"
-        >
-          <Plus size={16} className="btn-icon" /> <span>Thêm</span>
-        </button>
+        <div className="product-card-actions">
+          {/* Nút bấm mua hàng (ngăn nổi bọt sự kiện để không bị nhảy trang khi bấm) */}
+          {onAddToCart && (
+            <button className="btn-add-to-cart" onClick={onAddToCart}>
+              <ShoppingCart size={18} /> Thêm vào giỏ
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );

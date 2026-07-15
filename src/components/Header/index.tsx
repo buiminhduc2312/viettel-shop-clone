@@ -1,262 +1,207 @@
-import { useState } from "react";
-import { Search, MapPin, ShoppingCart, User, X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  Search,
+  MapPin,
+  ShoppingCart,
+  User as UserIcon,
+  X,
+  LogOut,
+  ChevronDown,
+  LayoutDashboard,
+} from "lucide-react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 
-const Header = ({
-  cartCount,
-  cartItems,
-  searchTerm,
-  onSearchChange,
-  onNavigate,
-  onGoHome,
-  onGoToCart,
-}: any) => {
-  // Công tắc bật/tắt cái bảng giỏ hàng nhỏ gọn
+import { useAuth } from "../../contexts/AuthContext";
+import { useCart } from "../../contexts/CartContext";
+import { useSearch } from "../../contexts/SearchContext";
+
+import type { AuthenticatedUser } from "../../types/authenticatedUser";
+
+import "./Header.css";
+
+const Header = () => {
   const [showCartDropdown, setShowCartDropdown] = useState(false);
+  const [showUserDropdown, setShowUserDropdown] = useState(false);
+  const [avatarLoadFailed, setAvatarLoadFailed] = useState(false);
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const { currentUser, handleLogout } = useAuth();
+  const { cartItems, cartCount } = useCart();
+  const { searchTerm, setSearchTerm } = useSearch();
+  const previousAvatarRef = useRef<string | undefined>(currentUser?.avatar);
+
+  const locationSearchTerm = useMemo(() => {
+    const params = new URLSearchParams(location.search);
+    return params.get("search") ?? "";
+  }, [location.search]);
+
+  useEffect(() => {
+    if (location.pathname === "/products") {
+      setSearchTerm(locationSearchTerm);
+    }
+  }, [location.pathname, locationSearchTerm, setSearchTerm]);
+
+  const getDisplayName = (user: AuthenticatedUser | null) => {
+    if (!user) return "Khách";
+
+    return (
+      user.fullName ||
+      [user.firstName, user.lastName].filter(Boolean).join(" ").trim() ||
+      user.name ||
+      (user.email ? user.email.split("@")[0] : "Tài khoản")
+    );
+  };
+
+  const currentAvatar = currentUser?.avatar;
+  const avatarSrc = !avatarLoadFailed ? currentAvatar : undefined;
+  const isAdminUser = currentUser?.role === "admin";
+  const isAdminRoute = location.pathname.startsWith("/admin");
+
+  useEffect(() => {
+    if (previousAvatarRef.current !== currentAvatar) {
+      previousAvatarRef.current = currentAvatar;
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setAvatarLoadFailed(false);
+    }
+  }, [currentAvatar]);
+
+  // Keep dropdown navigation self-contained so menu state is always closed after routing.
+  const handleProfileNavigation = () => {
+    setShowUserDropdown(false);
+    navigate("/profile");
+  };
+
+  // Send authenticated users straight to their personal order timeline from the account menu.
+  const handleOrderHistoryNavigation = () => {
+    setShowUserDropdown(false);
+    navigate("/orders");
+  };
+
+  const handleWishlistNavigation = () => {
+    setShowUserDropdown(false);
+    navigate("/wishlist");
+  };
+
+  const handleAdminNavigation = () => {
+    const lastAdminRoute = localStorage.getItem("lastAdminRoute");
+    const nextRoute = lastAdminRoute?.startsWith("/admin") ? lastAdminRoute : "/admin/dashboard";
+
+    setShowUserDropdown(false);
+    navigate(nextRoute);
+  };
+
+  const executeLogout = async () => {
+    setShowUserDropdown(false);
+    await handleLogout();
+    navigate("/login");
+  };
+
+  const submitSearch = () => {
+    const nextKeyword = searchTerm.trim();
+    const params = new URLSearchParams(location.pathname === "/products" ? location.search : "");
+
+    if (nextKeyword) {
+      params.set("search", nextKeyword);
+    } else {
+      params.delete("search");
+    }
+
+    params.delete("page");
+
+    const nextQuery = params.toString();
+    navigate(`/products${nextQuery ? `?${nextQuery}` : ""}`);
+  };
+
+  const handleSearchSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    submitSearch();
+  };
 
   return (
-    <header
-      style={{
-        backgroundColor: "#ee0033",
-        color: "white",
-        padding: "12px 0",
-        position: "sticky",
-        top: 0,
-        zIndex: 1000,
-      }}
-    >
-      <div
-        style={{
-          maxWidth: "1200px",
-          margin: "0 auto",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          padding: "0 20px",
-        }}
-      >
-        {/* Logo Viettel Store */}
-        <div
-          onClick={onGoHome}
-          style={{
-            fontSize: "28px",
-            fontWeight: "bold",
-            cursor: "pointer",
-            display: "flex",
-            alignItems: "center",
-            letterSpacing: "-1px",
-          }}
-        >
-          viettel <span style={{ fontWeight: "normal", marginLeft: "5px" }}>store</span>
-        </div>
+    <header className="header-container">
+      <div className="header-content">
+        <Link to="/" className="header-logo cursor-pointer">
+          viettel <span>store</span>
+        </Link>
 
-        {/* Thanh Tìm Kiếm */}
-        <div style={{ flex: 1, maxWidth: "500px", margin: "0 20px", position: "relative" }}>
-          <Search
-            size={18}
-            style={{
-              position: "absolute",
-              left: "15px",
-              top: "50%",
-              transform: "translateY(-50%)",
-              color: "#888",
-            }}
-          />
+        <form className="header-search-wrapper" onSubmit={handleSearchSubmit}>
+          <button type="submit" className="header-search-button" aria-label="Tìm kiếm sản phẩm">
+            <Search size={18} className="header-search-icon" />
+          </button>
           <input
             type="text"
             placeholder="Bạn cần tìm sản phẩm nào..."
             value={searchTerm}
-            onChange={(e) => onSearchChange(e.target.value)}
-            style={{
-              width: "100%",
-              padding: "10px 10px 10px 45px",
-              borderRadius: "20px",
-              border: "none",
-              outline: "none",
-              boxSizing: "border-box",
-              fontSize: "14px",
-            }}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="header-search-input"
           />
-        </div>
+        </form>
 
-        {/* Cụm Nút Chức Năng Bên Phải */}
-        <div style={{ display: "flex", alignItems: "center", gap: "30px" }}>
-          {/* Chọn Vị Trí */}
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "8px",
-              fontSize: "12px",
-              cursor: "pointer",
-            }}
-          >
+        <div className="header-actions">
+          <div className="header-location">
             <MapPin size={20} />
             <div>
-              <div style={{ opacity: 0.9 }}>Xem giá, tồn kho tại:</div>
-              <div style={{ fontWeight: "bold", fontSize: "14px" }}>Toàn Quốc ∨</div>
+              <div className="header-location-label">Xem giá, tồn kho tại:</div>
+              <div className="header-location-value">Toàn Quốc ∨</div>
             </div>
           </div>
 
-          {/* Giỏ Hàng (Bật/Tắt Dropdown) */}
-          <div style={{ position: "relative" }}>
+          <div className="cart-dropdown-container">
             <div
               onClick={() => setShowCartDropdown(!showCartDropdown)}
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                cursor: "pointer",
-                fontSize: "12px",
-              }}
+              className="header-action-btn"
             >
-              <div style={{ position: "relative" }}>
+              <div className="cart-icon-wrapper">
                 <ShoppingCart size={24} />
-                {cartCount > 0 && (
-                  <span
-                    style={{
-                      position: "absolute",
-                      top: "-8px",
-                      right: "-12px",
-                      backgroundColor: "#ffc107",
-                      color: "#000",
-                      borderRadius: "50%",
-                      padding: "2px 6px",
-                      fontSize: "12px",
-                      fontWeight: "bold",
-                    }}
-                  >
-                    {cartCount}
-                  </span>
-                )}
+                {cartCount > 0 && <span className="cart-badge">{cartCount}</span>}
               </div>
-              <span style={{ marginTop: "4px", fontWeight: "bold" }}>Giỏ hàng</span>
+              <span className="header-action-text">Giỏ hàng</span>
             </div>
 
-            {/* BẢNG GIỎ HÀNG THẢ XUỐNG (Mini Cart) */}
             {showCartDropdown && (
-              <div
-                style={{
-                  position: "absolute",
-                  top: "100%",
-                  right: "-50px",
-                  marginTop: "15px",
-                  width: "320px",
-                  backgroundColor: "#242424",
-                  borderRadius: "8px",
-                  boxShadow: "0 10px 25px rgba(0,0,0,0.5)",
-                  border: "1px solid #444",
-                  color: "#fff",
-                  zIndex: 1001,
-                  cursor: "default",
-                }}
-              >
-                {/* Tiêu đề bảng */}
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    padding: "15px",
-                    borderBottom: "1px solid #333",
-                  }}
-                >
-                  <span style={{ fontWeight: "bold", fontSize: "15px" }}>
-                    Giỏ hàng của bạn ({cartCount})
-                  </span>
+              <div className="cart-dropdown-menu">
+                <div className="cart-dropdown-header">
+                  <span className="cart-dropdown-title">Giỏ hàng của bạn ({cartCount})</span>
                   <X
                     size={18}
-                    style={{ cursor: "pointer", color: "#888" }}
+                    className="cart-dropdown-close"
                     onClick={() => setShowCartDropdown(false)}
                   />
                 </div>
 
-                {/* Danh sách sản phẩm thu nhỏ */}
-                <div style={{ maxHeight: "300px", overflowY: "auto", padding: "10px 15px" }}>
+                <div className="cart-dropdown-body">
                   {cartItems.length === 0 ? (
-                    <div
-                      style={{
-                        textAlign: "center",
-                        padding: "30px 0",
-                        color: "#888",
-                        fontSize: "14px",
-                      }}
-                    >
-                      Giỏ hàng đang trống
-                    </div>
+                    <div className="cart-dropdown-empty">Giỏ hàng đang trống</div>
                   ) : (
                     cartItems.map((item: any, idx: number) => (
-                      <div
-                        key={idx}
-                        style={{
-                          display: "flex",
-                          gap: "15px",
-                          marginBottom: "15px",
-                          paddingBottom: "15px",
-                          borderBottom: "1px solid #333",
-                        }}
-                      >
-                        <div
-                          style={{
-                            width: "60px",
-                            height: "60px",
-                            backgroundColor: "#fff",
-                            borderRadius: "4px",
-                            padding: "4px",
-                            display: "flex",
-                            justifyContent: "center",
-                            alignItems: "center",
-                          }}
-                        >
+                      <div key={idx} className="cart-dropdown-item">
+                        <div className="cart-dropdown-img-box">
                           <img
                             src={item.product.image || "https://via.placeholder.com/60"}
                             alt={item.product.name}
-                            style={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain" }}
+                            className="cart-dropdown-img"
                           />
                         </div>
-                        <div style={{ flex: 1 }}>
-                          <div style={{ fontSize: "14px", marginBottom: "5px", color: "#eee" }}>
-                            {item.product.name}
+                        <div className="cart-dropdown-info">
+                          <div className="cart-dropdown-name">{item.product.name}</div>
+                          <div className="cart-dropdown-price">
+                            {item.product.price?.toLocaleString()} đ
                           </div>
-                          <div style={{ color: "#ee0033", fontWeight: "bold", fontSize: "14px" }}>
-                            {item.product.price}
-                          </div>
-                          <div style={{ fontSize: "13px", color: "#aaa", marginTop: "5px" }}>
-                            Số lượng: {item.quantity}
-                          </div>
+                          <div className="cart-dropdown-qty">Số lượng: {item.quantity}</div>
                         </div>
                       </div>
                     ))
                   )}
                 </div>
 
-                {/* NÚT XEM CHI TIẾT GIỎ HÀNG */}
-                <div
-                  style={{
-                    padding: "15px",
-                    backgroundColor: "#1a1a1a",
-                    borderBottomLeftRadius: "8px",
-                    borderBottomRightRadius: "8px",
-                  }}
-                >
+                <div className="cart-dropdown-footer">
                   <button
                     onClick={() => {
-                      setShowCartDropdown(false); // Ẩn cái bảng nhỏ đi
-                      onGoToCart(); // Phóng sang trang Giỏ hàng lớn
+                      setShowCartDropdown(false);
+                      navigate("/cart");
                     }}
-                    style={{
-                      width: "100%",
-                      padding: "12px",
-                      backgroundColor: "#c42127",
-                      color: "white",
-                      border: "none",
-                      borderRadius: "6px",
-                      fontWeight: "bold",
-                      fontSize: "15px",
-                      cursor: "pointer",
-                      transition: "0.2s",
-                    }}
-                    onMouseOver={(e) => (e.currentTarget.style.backgroundColor = "#ee0033")}
-                    onMouseOut={(e) => (e.currentTarget.style.backgroundColor = "#c42127")}
+                    className="btn-cart-detail"
                   >
                     Xem chi tiết giỏ hàng
                   </button>
@@ -265,20 +210,86 @@ const Header = ({
             )}
           </div>
 
-          {/* Đăng ký / Đăng nhập */}
-          <div
-            onClick={onNavigate}
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              cursor: "pointer",
-              fontSize: "12px",
-            }}
-          >
-            <User size={24} />
-            <span style={{ marginTop: "4px", fontWeight: "bold" }}>Đăng ký</span>
-          </div>
+          {currentUser ? (
+            <div className="header-account-logged-in">
+              <div className="header-user-menu">
+                <button
+                  type="button"
+                  className="header-user-trigger"
+                  onClick={() => setShowUserDropdown((prev) => !prev)}
+                >
+                  <div className="header-user-avatar">
+                    {avatarSrc ? (
+                      <img
+                        src={avatarSrc}
+                        alt={getDisplayName(currentUser)}
+                        className="header-user-avatar-img"
+                        onError={() => setAvatarLoadFailed(true)}
+                      />
+                    ) : (
+                      <UserIcon size={18} />
+                    )}
+                  </div>
+                  <span className="header-user-name">Chào, {getDisplayName(currentUser)}</span>
+                  <ChevronDown size={16} className="header-user-chevron" />
+                </button>
+
+                {showUserDropdown && (
+                  <div className="header-user-dropdown">
+                    <button
+                      type="button"
+                      className="header-user-dropdown-item"
+                      onClick={handleProfileNavigation}
+                    >
+                      My Profile
+                    </button>
+                    <button
+                      type="button"
+                      className="header-user-dropdown-item"
+                      onClick={handleOrderHistoryNavigation}
+                    >
+                      Order History
+                    </button>
+                    <button
+                      type="button"
+                      className="header-user-dropdown-item"
+                      onClick={handleWishlistNavigation}
+                    >
+                      My Wishlist
+                    </button>
+                    {isAdminUser && !isAdminRoute && (
+                      <button
+                        type="button"
+                        className="header-user-dropdown-item header-admin-dropdown-item"
+                        onClick={handleAdminNavigation}
+                      >
+                        Admin Panel <LayoutDashboard size={14} />
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      className="header-user-dropdown-item logout"
+                      onClick={executeLogout}
+                    >
+                      Logout <LogOut size={14} />
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+          ) : (
+            <div className="header-account-logged-out">
+              <div onClick={() => navigate("/login")} className="header-action-btn">
+                <UserIcon size={24} />
+                <span className="header-action-text">Đăng nhập</span>
+              </div>
+
+              <div onClick={() => navigate("/register")} className="header-action-btn">
+                <UserIcon size={24} />
+                <span className="header-action-text">Đăng ký</span>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </header>

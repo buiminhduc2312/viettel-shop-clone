@@ -1,17 +1,18 @@
 import { useMutation, useQuery, type UseQueryResult } from "@tanstack/react-query";
-import { type FindPetsByStatusData, type FindPetsByStatusParams, type Pet, OApi } from "@/services";
+import type { Product } from "@/services";
 
-const useGetPets = (params: FindPetsByStatusParams): UseQueryResult<FindPetsByStatusData> => {
+const useGetPets = (): UseQueryResult<Product[]> => {
   return useQuery({
-    queryKey: ["getPets", params],
-    queryFn: () => OApi.pet.findPetsByStatus(params).then((result) => result.data),
+    queryKey: ["getPets"],
+    queryFn: () => Promise.resolve([]),
+    enabled: false,
   });
 };
 
 const useCreatePet = () => {
   return useMutation({
     mutationKey: ["createPets"],
-    mutationFn: async (data: Pet) => OApi.pet.addPet(data),
+    mutationFn: async (data: Product) => data,
   });
 };
 

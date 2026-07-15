@@ -1,0 +1,247 @@
+.order-detail-page {
+  width: min(1120px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 32px 0 56px;
+}
+
+.order-detail-shell {
+  display: grid;
+  gap: 20px;
+}
+
+.order-detail-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #7a6d69;
+  font-weight: 600;
+}
+
+.order-detail-breadcrumb a {
+  color: #5c4b46;
+  text-decoration: none;
+}
+
+.order-detail-breadcrumb a:hover {
+  color: #ee0033;
+}
+
+.order-detail-back-btn {
+  width: fit-content;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+  background: transparent;
+  color: #5c4b46;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0;
+}
+
+.order-detail-hero,
+.order-detail-summary,
+.order-detail-products,
+.order-detail-status {
+  background: #fff;
+  border: 1px solid #ece7e4;
+  border-radius: 24px;
+  box-shadow: 0 18px 36px rgba(30, 30, 30, 0.05);
+}
+
+.order-detail-hero {
+  padding: 28px;
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  align-items: flex-start;
+}
+
+.order-detail-hero h1 {
+  margin: 6px 0 10px;
+  font-size: 30px;
+  color: #221815;
+  word-break: break-all;
+}
+
+.order-detail-hero p {
+  margin: 0;
+  color: #7a6d69;
+}
+
+.order-detail-label {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #8a7d78;
+}
+
+.order-detail-summary {
+  padding: 20px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.order-detail-summary-item {
+  padding: 16px;
+  border-radius: 18px;
+  background: #faf7f5;
+  border: 1px solid #f0e7e2;
+}
+
+.order-detail-summary-item strong {
+  display: block;
+  margin-top: 6px;
+  font-size: 20px;
+  color: #221815;
+}
+
+.order-detail-products {
+  padding: 24px;
+}
+
+.order-detail-section-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+  color: #241917;
+}
+
+.order-detail-section-head h2 {
+  margin: 0;
+  font-size: 24px;
+}
+
+.order-detail-list {
+  display: grid;
+  gap: 16px;
+}
+
+.order-detail-card {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 18px;
+  padding: 18px;
+  border-radius: 20px;
+  border: 1px solid #f0e7e2;
+  background: #fcfbfa;
+}
+
+.order-detail-image-box {
+  width: 96px;
+  height: 96px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid #f0e7e2;
+}
+
+.order-detail-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.order-detail-info h3 {
+  margin: 0 0 14px;
+  font-size: 20px;
+  color: #211714;
+}
+
+.order-detail-info-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.order-detail-info-grid div {
+  padding: 14px;
+  border-radius: 16px;
+  background: #fff;
+  border: 1px solid #f0e7e2;
+}
+
+.order-detail-info-grid strong {
+  display: block;
+  margin-top: 6px;
+  color: #241917;
+}
+
+.order-detail-status {
+  padding: 48px 24px;
+  text-align: center;
+  color: #3f312d;
+}
+
+.order-detail-status.error {
+  color: #b42318;
+  background: #fff4f2;
+  border-color: #f2c7c1;
+}
+
+.order-detail-status-pill {
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.order-detail-status-pill.pending {
+  background: #fff0d5;
+  color: #9a6700;
+}
+
+.order-detail-status-pill.processing {
+  background: #ddefff;
+  color: #0058a3;
+}
+
+.order-detail-status-pill.shipping {
+  background: #efe5ff;
+  color: #6d28d9;
+}
+
+.order-detail-status-pill.completed {
+  background: #dbfce7;
+  color: #166534;
+}
+
+.order-detail-status-pill.cancelled {
+  background: #ffe2e2;
+  color: #b42318;
+}
+
+@media (max-width: 768px) {
+  .order-detail-page {
+    width: min(100% - 20px, 1120px);
+    padding: 22px 0 44px;
+  }
+
+  .order-detail-hero {
+    padding: 22px 20px;
+    flex-direction: column;
+  }
+
+  .order-detail-hero h1 {
+    font-size: 24px;
+  }
+
+  .order-detail-summary,
+  .order-detail-info-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .order-detail-card {
+    grid-template-columns: 1fr;
+  }
+
+  .order-detail-image-box {
+    width: 100%;
+    height: 220px;
+  }
+}
