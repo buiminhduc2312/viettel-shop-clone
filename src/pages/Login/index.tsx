@@ -6,7 +6,7 @@ import { useAuth } from "../../contexts/AuthContext";
 import { useLoading } from "../../contexts/LoadingContext";
 import { useLogin } from "../../hooks/useAuthHooks";
 import { OApi } from "../../services/apiClient";
-import { AUTH_TOKEN_KEY, consumeAuthMessage } from "../../utils/authSession";
+import { AUTH_TOKEN_KEY, AUTH_TOKEN_LEGACY_KEY, consumeAuthMessage } from "../../utils/authSession";
 import { normalizeUser } from "../../utils/userNormalizer";
 import "./Login.css";
 
@@ -35,10 +35,13 @@ const Login = () => {
 
     try {
       const response: any = await loginUser({ email, password });
+      const payload = response?.data ?? response;
       const token =
         response?.token ||
-        response?.data?.token ||
         response?.accessToken ||
+        payload?.token ||
+        payload?.accessToken ||
+        response?.data?.token ||
         response?.data?.accessToken;
 
       if (!token) {
@@ -47,9 +50,11 @@ const Login = () => {
 
       {
         // Lưu token trước khi gọi API hồ sơ để interceptor gửi đúng phiên mới.
+        // Lưu cả khóa chuẩn và khóa cũ để mọi guard/interceptor đều nhận cùng phiên.
         localStorage.setItem(AUTH_TOKEN_KEY, token);
+        localStorage.setItem(AUTH_TOKEN_LEGACY_KEY, token);
 
-        const loginUserData = normalizeUser(response?.user ? response : response?.data ?? response);
+        const loginUserData = normalizeUser(response?.user ? response : payload);
         if (!loginUserData.email && !loginUserData.id) {
           throw new Error("Phản hồi đăng nhập không có người dùng");
         }
@@ -59,9 +64,12 @@ const Login = () => {
         // Đồng bộ thông tin người dùng sau đăng nhập, nhưng không chặn phiên nếu API hồ sơ lỗi.
         try {
           const profileUser = normalizeUser(await OApi.auth.getMe());
-          saveUserToContext(profileUser);
-          queryClient.setQueryData(["userProfile"], profileUser);
-          await queryClient.invalidateQueries({ queryKey: ["getMe"] });
+          // Không ghi đè user đăng nhập bằng payload hồ sơ rỗng nếu API hồ sơ khác shape.
+          if (profileUser.email || profileUser.id) {
+            saveUserToContext(profileUser);
+            queryClient.setQueryData(["userProfile"], profileUser);
+            await queryClient.invalidateQueries({ queryKey: ["getMe"] });
+          }
         } catch (profileError) {
           console.error("Không thể đồng bộ hồ sơ sau đăng nhập:", profileError);
         }

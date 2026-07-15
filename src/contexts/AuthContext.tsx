@@ -110,6 +110,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => { // Auth
 
   const saveUserToContext = (apiResponse: AuthenticatedUserPayload) => {
     const normalizedUser = normalizeUser(apiResponse);
+    if (!normalizedUser.email && !normalizedUser.id) {
+      return;
+    }
+
+    // Đồng bộ state React và localStorage trong cùng một thao tác đăng nhập.
     localStorage.setItem(AUTH_USER_KEY, JSON.stringify(normalizedUser));
     setCurrentUser(normalizedUser);
   };
