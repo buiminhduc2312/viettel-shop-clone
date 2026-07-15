@@ -16,7 +16,7 @@ import {
 } from "../utils/authSession";
 import { normalizeUser } from "../utils/userNormalizer";
 
-interface AuthContextType {
+interface AuthContextType { // Type definition for the authentication context
   currentUser: AuthenticatedUser | null;
   setCurrentUser: (user: AuthenticatedUser | null) => void;
   handleLogout: (options?: { expired?: boolean; redirectToLogin?: boolean }) => Promise<void>;
@@ -25,7 +25,7 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-const AUTH_QUERY_KEYS = [
+const AUTH_QUERY_KEYS = [ // list of query keys related to authentication that should be cleared on logout or session expiration
   ["getMe"],
   ["userProfile"],
   ["getCart"],
@@ -34,14 +34,14 @@ const AUTH_QUERY_KEYS = [
   ["admin-orders"],
   ["admin-statistics"],
 ] as const;
-const PUBLIC_AUTH_PATHS = new Set(["/login", "/register", "/forgot-password"]);
+const PUBLIC_AUTH_PATHS = new Set(["/login", "/register", "/forgot-password"]); // set of public paths that do not require authentication
 
-export const AuthProvider = ({ children }: { children: ReactNode }) => {
+export const AuthProvider = ({ children }: { children: ReactNode }) => { // AuthProvider component that provides authentication context to its children
   const navigate = useNavigate();
   const location = useLocation();
   const queryClient = useQueryClient();
 
-  const [currentUser, setCurrentUser] = useState<AuthenticatedUser | null>(() => {
+  const [currentUser, setCurrentUser] = useState<AuthenticatedUser | null>(() => { // initialize currentUser state from localStorage or sessionStorage if access token is present
     const accessToken = getAccessToken();
     const savedUser = localStorage.getItem(AUTH_USER_KEY) || sessionStorage.getItem(AUTH_USER_KEY);
 
@@ -53,7 +53,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       return null;
     }
 
-    return normalizeUser(JSON.parse(savedUser));
+    try {
+      // Khôi phục người dùng đã lưu sau khi trình duyệt được làm mới.
+      return normalizeUser(JSON.parse(savedUser));
+    } catch {
+      clearPersistedAuth();
+      return null;
+    }
   });
 
   const clearAuthQueries = useCallback(async () => {
@@ -120,6 +126,15 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const handleStorageChange = (event: StorageEvent) => {
       if (event.key && event.key !== "accessToken" && event.key !== AUTH_USER_KEY) {
         return;
+      }
+
+      if (event.key === AUTH_USER_KEY && event.newValue) {
+        try {
+          setCurrentUser(normalizeUser(JSON.parse(event.newValue)));
+          return;
+        } catch {
+          clearPersistedAuth();
+        }
       }
 
       syncTokenState(true);

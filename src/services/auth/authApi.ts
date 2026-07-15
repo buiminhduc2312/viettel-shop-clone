@@ -15,7 +15,8 @@ export const createAuthApi = <SecurityDataType>(
 ) => ({
   login: (body: LoginRequest, params: RequestParams = {}) =>
     http.request<LoginResponse, any>({
-      path: `/users/login`,
+      // Gửi yêu cầu đăng nhập qua endpoint auth chuẩn; backend vẫn hỗ trợ URL cũ.
+      path: `/auth/login`,
       method: "POST",
       body,
       type: ContentType.Json,
@@ -25,7 +26,8 @@ export const createAuthApi = <SecurityDataType>(
 
   register: (body: RegisterRequest, params: RequestParams = {}) =>
     http.request<GeneralAuthResponse, any>({
-      path: `/users/register`,
+      // Gửi yêu cầu đăng ký qua endpoint auth chuẩn.
+      path: `/auth/register`,
       method: "POST",
       body,
       type: ContentType.Json,

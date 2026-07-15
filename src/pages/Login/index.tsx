@@ -41,22 +41,35 @@ const Login = () => {
         response?.accessToken ||
         response?.data?.accessToken;
 
-      if (token) {
+      if (!token) {
+        throw new Error("Phản hồi đăng nhập không có token");
+      }
+
+      {
+        // Lưu token trước khi gọi API hồ sơ để interceptor gửi đúng phiên mới.
         localStorage.setItem(AUTH_TOKEN_KEY, token);
 
-        const loginUserData = normalizeUser(response);
+        const loginUserData = normalizeUser(response?.user ? response : response?.data ?? response);
+        if (!loginUserData.email && !loginUserData.id) {
+          throw new Error("Phản hồi đăng nhập không có người dùng");
+        }
         saveUserToContext(loginUserData);
         queryClient.setQueryData(["userProfile"], loginUserData);
 
-        const profileUser = normalizeUser(await OApi.auth.getMe());
-        saveUserToContext(profileUser);
-        queryClient.setQueryData(["userProfile"], profileUser);
-        await queryClient.invalidateQueries({ queryKey: ["getMe"] });
+        // Đồng bộ thông tin người dùng sau đăng nhập, nhưng không chặn phiên nếu API hồ sơ lỗi.
+        try {
+          const profileUser = normalizeUser(await OApi.auth.getMe());
+          saveUserToContext(profileUser);
+          queryClient.setQueryData(["userProfile"], profileUser);
+          await queryClient.invalidateQueries({ queryKey: ["getMe"] });
+        } catch (profileError) {
+          console.error("Không thể đồng bộ hồ sơ sau đăng nhập:", profileError);
+        }
 
         setEmail("");
         setPassword("");
 
-        const role = profileUser.role || loginUserData.role || response?.user?.role || response?.data?.role || response?.role;
+        const role = loginUserData.role || response?.user?.role || response?.data?.role || response?.role;
         navigate(role === "admin" || role === 1 ? "/admin" : "/", { replace: true });
       }
     } catch {

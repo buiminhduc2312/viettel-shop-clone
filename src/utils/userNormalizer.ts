@@ -24,6 +24,14 @@ const extractUser = (payload: AuthenticatedUserPayload): RawAuthenticatedUser | 
     return payload.user;
   }
 
+  // Hỗ trợ response đăng nhập có thể được bọc trong data.user sau các refactor API.
+  if (typeof payload === "object" && payload && "data" in payload) {
+    const nested = (payload as { data?: { user?: RawAuthenticatedUser } | RawAuthenticatedUser }).data;
+    if (nested && typeof nested === "object" && "user" in nested) {
+      return nested.user;
+    }
+  }
+
   if (isUpdateProfilePayload(payload)) {
     return payload.data;
   }
