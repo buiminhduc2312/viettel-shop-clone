@@ -37,7 +37,7 @@ export const useGetMe = (): UseQueryResult<GetMeResponse> => {
   });
 };
 // 4. Hook Quên mật khẩu (Gửi email)
-export const useForgotPassword = () => {
+export const useForgotPassword = () => {  // react
   return useMutation({
     mutationKey: ["forgotPasswordPost"],
 

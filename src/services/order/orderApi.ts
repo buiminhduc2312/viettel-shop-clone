@@ -1,5 +1,6 @@
 import type { CreateOrderRequest, OrderListResponse, OrderResponse } from "./types";
 import { ContentType, type HttpClient, type RequestParams } from "../httpClient";
+import type { OrderStatus } from "../../utils/orderStatus";
 
 export const createOrderApi = <SecurityDataType>(http: HttpClient<SecurityDataType>) => ({
   createOrder: (body: CreateOrderRequest, params: RequestParams = {}) =>
@@ -31,13 +32,14 @@ export const createOrderApi = <SecurityDataType>(http: HttpClient<SecurityDataTy
       ...params,
     }),
 
-  getAllOrdersAdmin: (params: RequestParams = {}) =>
+  getAllOrdersAdmin: (params: RequestParams & { query?: { status?: OrderStatus } } = {}) =>
     http.request<OrderListResponse, any>({
       path: `/orders/admin/all`,
       method: "GET",
       secure: true,
       format: "json",
       ...params,
+      query: params.query,
     }),
 
   updateOrderStatus: (

@@ -15,11 +15,11 @@ export const getStockLevel = (stock = 0): StockLevel => {
 export const getStockLabel = (stock = 0) => {
   switch (getStockLevel(stock)) {
     case "out-of-stock":
-      return "Out of Stock";
+      return "Hết hàng";
     case "low-stock":
-      return "Low Stock";
+      return "Sắp hết hàng";
     case "in-stock":
     default:
-      return "In Stock";
+      return "Còn hàng";
   }
 };

@@ -3,15 +3,15 @@ export type OrderStatus = "pending" | "processing" | "shipping" | "completed" | 
 export const getOrderStatusLabel = (status: string) => {
   switch (status) {
     case "pending":
-      return "Pending";
+      return "Chờ xử lý";
     case "processing":
-      return "Processing";
+      return "Đang xử lý";
     case "shipping":
-      return "Shipping";
+      return "Đang giao hàng";
     case "completed":
-      return "Completed";
+      return "Hoàn thành";
     case "cancelled":
-      return "Cancelled";
+      return "Đã hủy";
     default:
       return status;
   }

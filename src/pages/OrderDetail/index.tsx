@@ -38,11 +38,11 @@ const OrderDetail = () => {
       <div className="order-detail-shell">
         {/* Breadcrumb keeps users oriented when they land on a deep order detail URL from history or direct links. */}
         <nav className="order-detail-breadcrumb" aria-label="Breadcrumb">
-          <Link to="/">Home</Link>
+          <Link to="/">Trang chủ</Link>
           <span>&gt;</span>
-          <Link to="/orders">Order History</Link>
+          <Link to="/orders">Lịch sử đơn hàng</Link>
           <span>&gt;</span>
-          <span>Order Detail</span>
+          <span>Chi tiết đơn hàng</span>
         </nav>
 
         {/* Explicit back navigation returns users to the order list without relying on browser history state. */}

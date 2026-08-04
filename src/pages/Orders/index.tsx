@@ -117,7 +117,7 @@ const Orders = () => {
                     // Navigate to dedicated order detail route so the user can deep-link and use browser history naturally.
                     onClick={() => navigate(`/orders/${order._id}`)}
                   >
-                    View Details
+                    Xem chi tiết
                   </button>
                 </div>
               </article>

@@ -6,7 +6,7 @@ import type { ProductDocument } from "../../services/product/types";
 import { normalizeProduct } from "../../services/product/productMapper";
 import "./Wishlist.css";
 
-const isProductDocument = (value: unknown): value is ProductDocument =>
+const isProductDocument = (value: unknown): value is ProductDocument => 
   Boolean(value && typeof value === "object" && ("_id" in value || "id" in value));
 
 const Wishlist = () => {
@@ -20,7 +20,7 @@ const Wishlist = () => {
   return (
     <div className="wishlist-page">
       <div className="wishlist-header">
-        <p>My Wishlist</p>
+        <p>Danh sách yêu thích</p>
         <h1>San pham yeu thich</h1>
       </div>
 
@@ -29,7 +29,7 @@ const Wishlist = () => {
       ) : isError ? (
         <div className="wishlist-empty">Khong the tai wishlist. Vui long thu lai.</div>
       ) : products.length === 0 ? (
-        <div className="wishlist-empty">No products in wishlist</div>
+        <div className="wishlist-empty">Chưa có sản phẩm nào trong danh sách yêu thích.</div>
       ) : (
         <ProductGrid products={products} onAddToCart={handleAddToCart} />
       )}

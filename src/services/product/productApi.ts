@@ -20,8 +20,18 @@ interface ProductApiResponse {
   hasPreviousPage?: boolean;
 }
 
+const unwrapApiResponse = (response: ProductApiResponse | { data?: ProductApiResponse }) => {
+  // Kiểm tra dữ liệu trả về từ backend dù HTTP client đã bóc lớp data hay chưa.
+  const nestedResponse = response?.data;
+  if (nestedResponse && !Array.isArray(nestedResponse)) {
+    return nestedResponse;
+  }
+  return response as ProductApiResponse;
+};
+
 interface ProductDetailApiResponse {
   data?: RawProduct;
+  product?: RawProduct;
 }
 
 export const createProductApi = <SecurityDataType>(http: HttpClient<SecurityDataType>) => ({
@@ -82,22 +92,23 @@ export const getProducts = async (params: ProductQueryParams = {}): Promise<Prod
     params: buildProductQueryParams(params),
   })) as unknown as ProductApiResponse;
 
-  const rawItems = Array.isArray(response?.products)
-    ? response.products
-    : Array.isArray(response?.data)
-      ? response.data
+  const payload = unwrapApiResponse(response);
+  const rawItems = Array.isArray(payload?.products)
+    ? payload.products
+    : Array.isArray(payload?.data)
+      ? payload.data
       : [];
   const pagination = {
-    ...response?.pagination,
-    page: response?.page ?? response?.pagination?.page,
-    limit: response?.limit ?? response?.pagination?.limit,
-    totalPages: response?.totalPages ?? response?.pagination?.totalPages,
-    totalItems: response?.totalItems ?? response?.pagination?.totalItems,
-    hasNext: response?.hasNext ?? response?.pagination?.hasNext,
-    hasPrevious: response?.hasPrevious ?? response?.pagination?.hasPrevious,
-    hasNextPage: response?.hasNextPage ?? response?.pagination?.hasNextPage ?? response?.hasNext ?? response?.pagination?.hasNext,
+    ...payload?.pagination,
+    page: payload?.page ?? payload?.pagination?.page,
+    limit: payload?.limit ?? payload?.pagination?.limit,
+    totalPages: payload?.totalPages ?? payload?.pagination?.totalPages,
+    totalItems: payload?.totalItems ?? payload?.pagination?.totalItems,
+    hasNext: payload?.hasNext ?? payload?.pagination?.hasNext,
+    hasPrevious: payload?.hasPrevious ?? payload?.pagination?.hasPrevious,
+    hasNextPage: payload?.hasNextPage ?? payload?.pagination?.hasNextPage ?? payload?.hasNext ?? payload?.pagination?.hasNext,
     hasPreviousPage:
-      response?.hasPreviousPage ?? response?.pagination?.hasPreviousPage ?? response?.hasPrevious ?? response?.pagination?.hasPrevious,
+      payload?.hasPreviousPage ?? payload?.pagination?.hasPreviousPage ?? payload?.hasPrevious ?? payload?.pagination?.hasPrevious,
   };
 
   return {
@@ -108,7 +119,9 @@ export const getProducts = async (params: ProductQueryParams = {}): Promise<Prod
 
 export const getProductById = async (id: string) => {
   const response = (await axiosInstance.get(`/products/${id}`)) as unknown as ProductDetailApiResponse;
-  return response?.data ? normalizeProduct(response.data) : null;
+  // Kiểm tra dữ liệu trả về từ backend ở cả hai dạng data và product.
+  const rawProduct = response?.data ?? response?.product;
+  return rawProduct ? normalizeProduct(rawProduct) : null;
 };
 
 export const createProduct = async (payload: ProductWritePayload) => {

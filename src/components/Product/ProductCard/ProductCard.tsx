@@ -55,7 +55,7 @@ const ProductCard = ({ product, onAddToCart }: ProductCardProps) => {
           className={`product-card-v2-wishlist ${isWishlisted ? "active" : ""}`}
           onClick={handleWishlistToggle}
           disabled={isWishlistPending}
-          aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
+          aria-label={isWishlisted ? "Bỏ khỏi yêu thích" : "Thêm vào yêu thích"}
         >
           <Heart size={18} fill="currentColor" />
         </button>

@@ -8,6 +8,7 @@ import type { OrderStatus } from "../utils/orderStatus";
 export const ORDER_QUERY_KEYS = {
   all: ["orders"] as const,
   adminAll: ["admin-orders"] as const,
+  admin: (status?: OrderStatus) => ["admin-orders", status] as const,
   detail: (id: string) => ["orders", id] as const,
 };
 
@@ -39,14 +40,16 @@ export const useOrderDetail = (id: string) => {
   });
 };
 
-export const useAdminOrders = () => {
+export const useAdminOrders = (status?: OrderStatus) => {
   const { currentUser } = useAuth();
   const isAuthenticated = !!getAccessToken() && !!currentUser;
 
   return useQuery({
-    queryKey: ORDER_QUERY_KEYS.adminAll,
+    queryKey: ORDER_QUERY_KEYS.admin(status),
     queryFn: async () => {
-      const response = await OApi.order.getAllOrdersAdmin();
+      const response = await OApi.order.getAllOrdersAdmin(
+        status ? { query: { status } } : undefined
+      );
       return Array.isArray(response?.data) ? response.data : [];
     },
     enabled: isAuthenticated,

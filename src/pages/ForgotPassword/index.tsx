@@ -4,9 +4,9 @@ import { useNavigate } from "react-router-dom";
 import { useForgotPassword, useResetPassword } from "../../hooks/useAuthHooks";
 import "./ForgotPassword.css";
 
-const ForgotPassword = () => {
+const ForgotPassword = () => {  // forgot password page component
   const navigate = useNavigate();
-  const [step, setStep] = useState<1 | 2>(1);
+  const [step, setStep] = useState<1 | 2>(1);  // step 1: request reset token, step 2: reset password with token
 
   const [email, setEmail] = useState("");
   const [otp, setOtp] = useState("");
@@ -18,7 +18,7 @@ const ForgotPassword = () => {
   const { mutate: sendEmail, isPending: isSending } = useForgotPassword();
   const { mutate: resetPassword, isPending: isResetting } = useResetPassword();
 
-  const handleRequestToken = () => {
+  const handleRequestToken = () => {  // request reset token and show success or error message
     setErrorMessage("");
     setSuccessMessage("");
 
@@ -31,8 +31,15 @@ const ForgotPassword = () => {
       { email },
       {
         onSuccess: (res: any) => {
-          setJwtToken(res.resetToken);
-          setSuccessMessage(res.message || "Đã gửi mã xác nhận.");
+          // Kiểm tra dữ liệu trả về từ backend trước khi chuyển sang bước nhập OTP.
+          const payload = res?.data ?? res;
+          if (!payload?.resetToken) {
+            setErrorMessage("Không nhận được mã khôi phục. Vui lòng thử lại sau.");
+            return;
+          }
+
+          setJwtToken(payload.resetToken);
+          setSuccessMessage(payload.message || "Đã gửi mã xác nhận.");
           setStep(2);
         },
         onError: (error: any) => {

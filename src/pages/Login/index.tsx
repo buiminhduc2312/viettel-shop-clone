@@ -5,7 +5,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
 import { useLoading } from "../../contexts/LoadingContext";
 import { useLogin } from "../../hooks/useAuthHooks";
-import { AUTH_TOKEN_KEY, AUTH_TOKEN_LEGACY_KEY, consumeAuthMessage } from "../../utils/authSession";
+import { AUTH_TOKEN_KEY, consumeAuthMessage } from "../../utils/authSession";
 import { normalizeUser } from "../../utils/userNormalizer";
 import "./Login.css";
 
@@ -51,7 +51,6 @@ const Login = () => {
         // Lưu token trước khi gọi API hồ sơ để interceptor gửi đúng phiên mới.
         // Lưu cả khóa chuẩn và khóa cũ để mọi guard/interceptor đều nhận cùng phiên.
         localStorage.setItem(AUTH_TOKEN_KEY, token);
-        localStorage.setItem(AUTH_TOKEN_LEGACY_KEY, token);
 
         const loginUserData = normalizeUser(response?.user ? response : payload);
         if (!loginUserData.email && !loginUserData.id) {

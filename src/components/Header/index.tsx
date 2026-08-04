@@ -66,13 +66,13 @@ const Header = () => {
     }
   }, [currentAvatar]);
 
-  // Keep dropdown navigation self-contained so menu state is always closed after routing.
+  // Giữ điều hướng trong dropdown tách biệt để menu luôn đóng sau khi chuyển trang.
   const handleProfileNavigation = () => {
     setShowUserDropdown(false);
     navigate("/profile");
   };
 
-  // Send authenticated users straight to their personal order timeline from the account menu.
+  // Chuyển người dùng đã đăng nhập sang lịch sử đơn hàng từ menu tài khoản.
   const handleOrderHistoryNavigation = () => {
     setShowUserDropdown(false);
     navigate("/orders");
@@ -122,7 +122,7 @@ const Header = () => {
     <header className="header-container">
       <div className="header-content">
         <Link to="/" className="header-logo cursor-pointer">
-          viettel <span>store</span>
+          froszt <span>store</span>
         </Link>
 
         <form className="header-search-wrapper" onSubmit={handleSearchSubmit}>
@@ -241,21 +241,21 @@ const Header = () => {
                       className="header-user-dropdown-item"
                       onClick={handleProfileNavigation}
                     >
-                      My Profile
+                      Hồ sơ cá nhân
                     </button>
                     <button
                       type="button"
                       className="header-user-dropdown-item"
                       onClick={handleOrderHistoryNavigation}
                     >
-                      Order History
+                      Lịch sử đơn hàng
                     </button>
                     <button
                       type="button"
                       className="header-user-dropdown-item"
                       onClick={handleWishlistNavigation}
                     >
-                      My Wishlist
+                      Yêu thích của tôi
                     </button>
                     {isAdminUser && !isAdminRoute && (
                       <button
@@ -263,7 +263,7 @@ const Header = () => {
                         className="header-user-dropdown-item header-admin-dropdown-item"
                         onClick={handleAdminNavigation}
                       >
-                        Admin Panel <LayoutDashboard size={14} />
+                        Bảng quản trị <LayoutDashboard size={14} />
                       </button>
                     )}
                     <button
@@ -271,7 +271,7 @@ const Header = () => {
                       className="header-user-dropdown-item logout"
                       onClick={executeLogout}
                     >
-                      Logout <LogOut size={14} />
+                      Đăng xuất <LogOut size={14} />
                     </button>
                   </div>
                 )}

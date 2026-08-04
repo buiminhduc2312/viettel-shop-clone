@@ -26,13 +26,13 @@ const getReviewUserId = (review: ReviewDocument) =>
 
 const getReviewUserName = (user: string | ReviewUser) => {
   if (typeof user === "string") {
-    return "Nguoi dung";
+    return "Người dùng";
   }
 
   return (
     [user.first_name, user.last_name].filter(Boolean).join(" ").trim() ||
     user.username ||
-    (user.email ? user.email.split("@")[0] : "Nguoi dung")
+    (user.email ? user.email.split("@")[0] : "Người dùng")
   );
 };
 
@@ -96,7 +96,7 @@ const ProductDetail = () => {
   if (isLoading) {
     return (
       <div className="product-detail-container">
-        <LoadingScreen text="Dang tai thong tin san pham..." />
+        <LoadingScreen text="Đang tải thông tin sản phẩm..." />
       </div>
     );
   }
@@ -104,9 +104,9 @@ const ProductDetail = () => {
   if (!product) {
     return (
       <div className="product-detail-container product-detail-not-found">
-        <h2>Khong tim thay san pham!</h2>
+        <h2>Không tìm thấy sản phẩm!</h2>
         <button className="btn-back" onClick={() => navigate("/")}>
-          Quay ve trang chu
+          Quay lại trang chủ
         </button>
       </div>
     );
@@ -145,17 +145,17 @@ const ProductDetail = () => {
     setReviewMessage(null);
 
     if (!currentUser) {
-      setReviewMessage({ type: "error", text: "Vui long dang nhap de danh gia san pham." });
+      setReviewMessage({ type: "error", text: "Vui lòng đăng nhập để đánh giá sản phẩm." });
       return;
     }
 
     if (!reviewRating) {
-      setReviewMessage({ type: "error", text: "Vui long chon so sao danh gia." });
+      setReviewMessage({ type: "error", text: "Vui lòng chọn số sao đánh giá." });
       return;
     }
 
     if (!reviewComment.trim()) {
-      setReviewMessage({ type: "error", text: "Vui long nhap noi dung danh gia." });
+      setReviewMessage({ type: "error", text: "Vui lòng nhập nội dung đánh giá." });
       return;
     }
 
@@ -169,11 +169,11 @@ const ProductDetail = () => {
         { id: editingReviewId, data: payload },
         {
           onSuccess: () => {
-            setReviewMessage({ type: "success", text: "Cap nhat danh gia thanh cong." });
+            setReviewMessage({ type: "success", text: "Cập nhật đánh giá thành công." });
             resetReviewForm();
           },
           onError: (error: any) => {
-            setReviewMessage({ type: "error", text: error.response?.data?.message || "Cap nhat danh gia that bai." });
+            setReviewMessage({ type: "error", text: error.response?.data?.message || "Cập nhật đánh giá thất bại." });
           },
         }
       );
@@ -182,30 +182,30 @@ const ProductDetail = () => {
 
     createReview(payload, {
       onSuccess: () => {
-        setReviewMessage({ type: "success", text: "Gui danh gia thanh cong." });
+        setReviewMessage({ type: "success", text: "Gửi đánh giá thành công." });
         resetReviewForm();
       },
       onError: (error: any) => {
-        setReviewMessage({ type: "error", text: error.response?.data?.message || "Gui danh gia that bai." });
+        setReviewMessage({ type: "error", text: error.response?.data?.message || "Gửi đánh giá thất bại." });
       },
     });
   };
 
   const handleDeleteReview = (reviewId?: string) => {
-    if (!reviewId || !window.confirm("Ban co chac muon xoa danh gia nay?")) {
+    if (!reviewId || !window.confirm("Bạn có chắc muốn xóa đánh giá này?")) {
       return;
     }
 
     setReviewMessage(null);
     deleteReview(reviewId, {
       onSuccess: () => {
-        setReviewMessage({ type: "success", text: "Xoa danh gia thanh cong." });
+        setReviewMessage({ type: "success", text: "Xóa đánh giá thành công." });
         if (editingReviewId === reviewId) {
           resetReviewForm();
         }
       },
       onError: (error: any) => {
-        setReviewMessage({ type: "error", text: error.response?.data?.message || "Xoa danh gia that bai." });
+        setReviewMessage({ type: "error", text: error.response?.data?.message || "Xóa đánh giá thất bại." });
       },
     });
   };
@@ -213,7 +213,7 @@ const ProductDetail = () => {
   return (
     <div className="product-detail-container">
       <button onClick={() => navigate("/")} className="btn-back">
-        <ArrowLeft size={20} /> Quay lai trang chu
+        <ArrowLeft size={20} /> Quay lại trang chủ
       </button>
 
       <div className="product-detail-content">
@@ -224,59 +224,59 @@ const ProductDetail = () => {
         <div className="product-info-section">
           <h1 className="product-title">{product.name}</h1>
           <div className="product-price-box">
-            {product.price || "Lien he"}
+            {product.price || "Liên hệ"}
             {product.oldPrice && <span className="old-price">{product.oldPrice}</span>}
           </div>
 
-          {/* Product detail must use the same remaining-stock calculation as cart actions and product cards. */}
+          {/* Trang chi tiết phải dùng cùng cách tính tồn kho còn lại với giỏ hàng và thẻ sản phẩm. */}
           <div className={`product-stock-badge ${stockLevel}`}>{stockLabel}</div>
           <div className="product-rating-summary">
             <RatingStars value={product.averageRating ?? 0} readonly size={22} />
             <span>{(product.averageRating ?? 0).toFixed(1)} / 5</span>
-            <span className="product-rating-count">Total Reviews: {product.totalReviews ?? 0}</span>
+            <span className="product-rating-count">Tổng đánh giá: {product.totalReviews ?? 0}</span>
           </div>
 
           <div className="promo-box">
-            <div className="promo-header">Khuyen mai va uu dai</div>
+            <div className="promo-header">Khuyến mãi và ưu đãi</div>
             <div className="promo-content">
-              Thuong hieu: {product.brand || "Dang cap nhat"} <br />
-              Giam gia: {product.discount || "Moi"} <br />
-              Da ban: {product.soldQuantity ?? 0} san pham
+              Thương hiệu: {product.brand || "Đang cập nhật"} <br />
+              Giảm giá: {product.discount || "Mới"} <br />
+              Đã bán: {product.soldQuantity ?? 0} sản phẩm
             </div>
           </div>
 
           <div className="specs-box">
-            <h3 className="specs-title">Thong so ky thuat</h3>
+            <h3 className="specs-title">Thông số kỹ thuật</h3>
             <ul className="specs-list">
               <li className="specs-item">
-                <strong>Ma may (SKU):</strong> {product.sku || product.id}
+                <strong>Mã máy (SKU):</strong> {product.sku || product.id}
               </li>
               <li className="specs-item specs-category">
-                <strong>Danh muc:</strong> {getCategoryLabel(product.category)}
+                <strong>Danh mục:</strong> {getCategoryLabel(product.category)}
               </li>
               <li className="specs-item">
-                <strong>Thuong hieu:</strong> {product.brand || "Dang cap nhat"}
+                <strong>Thương hiệu:</strong> {product.brand || "Đang cập nhật"}
               </li>
               <li className="specs-item">
-                <strong>Con lai:</strong> {availableStock}
+                <strong>Còn lại:</strong> {availableStock}
               </li>
               <li className="specs-item">
-                <strong>Trang thai kho:</strong> {stockLabel}
+                <strong>Trạng thái kho:</strong> {stockLabel}
               </li>
               <li className="specs-item">
-                <strong>Danh gia:</strong> {(product.averageRating ?? 0).toFixed(1)}/5 ({product.totalReviews ?? 0} reviews)
+                <strong>Đánh giá:</strong> {(product.averageRating ?? 0).toFixed(1)}/5 ({product.totalReviews ?? 0} lượt)
               </li>
               <li className="specs-item">
-                <Cpu size={16} className="specs-icon" /> <strong>Mo ta:</strong>{" "}
-                {product.description || product.promoText || "Dang cap nhat..."}
+                <Cpu size={16} className="specs-icon" /> <strong>Mô tả:</strong>{" "}
+                {product.description || product.promoText || "Đang cập nhật..."}
               </li>
               {product.specifications?.map((spec) => (
                 <li key={spec} className="specs-item">
-                  <strong>Thong tin:</strong> {spec}
+                  <strong>Thông tin:</strong> {spec}
                 </li>
               ))}
               <li className="specs-item">
-                <ShieldCheck size={16} className="specs-icon" /> <strong>Bao hanh:</strong> 12 thang chinh hang
+                <ShieldCheck size={16} className="specs-icon" /> <strong>Bảo hành:</strong> 12 tháng chính hãng
               </li>
             </ul>
           </div>
@@ -292,10 +292,10 @@ const ProductDetail = () => {
               className="btn-add-cart"
               disabled={isOutOfStock}
             >
-              <ShoppingCart size={20} /> {isOutOfStock ? "HET HANG" : "THEM VAO GIO"}
+              <ShoppingCart size={20} /> {isOutOfStock ? "Hết hàng" : "Thêm vào giỏ"}
             </button>
             <button onClick={() => setShowConfirm(true)} className="btn-buy-now" disabled={isOutOfStock}>
-              MUA NGAY
+              Mua ngay
             </button>
           </div>
         </div>
@@ -304,13 +304,13 @@ const ProductDetail = () => {
       <section className="product-reviews-section">
         <div className="product-reviews-header">
           <div>
-            <p className="reviews-kicker">Danh gia san pham</p>
-            <h2>Reviews & Ratings</h2>
+            <p className="reviews-kicker">Đánh giá sản phẩm</p>
+            <h2>Đánh giá và xếp hạng</h2>
           </div>
           <div className="reviews-score-card">
             <RatingStars value={product.averageRating ?? 0} readonly size={24} />
             <strong>{(product.averageRating ?? 0).toFixed(1)} / 5</strong>
-            <span>Total Reviews: {product.totalReviews ?? 0}</span>
+            <span>Tổng đánh giá: {product.totalReviews ?? 0}</span>
           </div>
         </div>
 
@@ -320,41 +320,41 @@ const ProductDetail = () => {
           !currentUserReview || editingReviewId ? (
             <form className="review-form" onSubmit={handleReviewSubmit}>
               <div className="review-form-row">
-                <label>Rating</label>
+                <label>Đánh giá sao</label>
                 <RatingStars value={reviewRating} onChange={setReviewRating} size={26} />
               </div>
               <div className="review-form-row">
-                <label>Comment</label>
+                <label>Bình luận</label>
                 <textarea
                   value={reviewComment}
                   onChange={(event) => setReviewComment(event.target.value)}
-                  placeholder="Chia se trai nghiem cua ban ve san pham..."
+                  placeholder="Chia sẻ trải nghiệm của bạn về sản phẩm..."
                   rows={4}
                 />
               </div>
               <div className="review-form-actions">
                 {editingReviewId && (
                   <button type="button" className="btn-review-secondary" onClick={resetReviewForm} disabled={isReviewSubmitting}>
-                    Huy
+                    Hủy
                   </button>
                 )}
                 <button type="submit" className="btn-review-primary" disabled={isReviewSubmitting || !reviewRating || !reviewComment.trim()}>
-                  {isReviewSubmitting ? "Dang luu..." : editingReviewId ? "Luu danh gia" : "Gui danh gia"}
+                  {isReviewSubmitting ? "Đang lưu..." : editingReviewId ? "Lưu đánh giá" : "Gửi đánh giá"}
                 </button>
               </div>
             </form>
           ) : (
-            <div className="review-own-notice">Ban da danh gia san pham nay. Ban co the chinh sua danh gia trong danh sach ben duoi.</div>
+            <div className="review-own-notice">Bạn đã đánh giá sản phẩm này. Bạn có thể chỉnh sửa đánh giá trong danh sách bên dưới.</div>
           )
         ) : (
-          <div className="review-login-notice">Dang nhap de viet danh gia cho san pham nay.</div>
+          <div className="review-login-notice">Đăng nhập để viết đánh giá cho sản phẩm này.</div>
         )}
 
         <div className="review-list">
           {reviewsLoading ? (
-            <LoadingScreen text="Dang tai danh gia..." />
+            <LoadingScreen text="Đang tải đánh giá..." />
           ) : reviews.length === 0 ? (
-            <div className="review-empty">No reviews yet</div>
+            <div className="review-empty">Chưa có đánh giá nào.</div>
           ) : (
             reviews.map((review) => {
               const isOwnReview = String(getReviewUserId(review)) === String(currentUser?.id);
@@ -372,10 +372,10 @@ const ProductDetail = () => {
                     {isOwnReview && (
                       <div className="review-card-actions">
                         <button type="button" onClick={() => handleEditReview(review)}>
-                          Edit
+                          Sửa
                         </button>
                         <button type="button" onClick={() => handleDeleteReview(review._id)} disabled={isDeletingReview}>
-                          Delete
+                          Xóa
                         </button>
                       </div>
                     )}
@@ -391,13 +391,13 @@ const ProductDetail = () => {
       <section style={{ marginTop: "32px", display: "flex", flexDirection: "column", gap: "16px" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "16px", flexWrap: "wrap" }}>
           <div>
-            <p style={{ margin: 0, color: "#ee0033", fontWeight: 700 }}>Cung danh muc</p>
-            <h2 style={{ margin: "6px 0 0", color: "#ffffff" }}>San pham lien quan</h2>
+            <p style={{ margin: 0, color: "#ee0033", fontWeight: 700 }}>Cùng danh mục</p>
+            <h2 style={{ margin: "6px 0 0", color: "#ffffff" }}>Sản phẩm liên quan</h2>
           </div>
         </div>
 
         {relatedLoading ? (
-          <LoadingScreen text="Dang tai san pham lien quan..." />
+          <LoadingScreen text="Đang tải sản phẩm liên quan..." />
         ) : (
           <ProductGrid products={relatedProducts} onAddToCart={handleAddToCart} />
         )}
@@ -406,13 +406,13 @@ const ProductDetail = () => {
       {showConfirm && (
         <div className="modal-overlay">
           <div className="modal-box">
-            <h3 className="modal-title">Ban muon mua mat hang nay chu?</h3>
+            <h3 className="modal-title">Bạn muốn mua mặt hàng này chứ?</h3>
             <div className="modal-buttons">
               <button onClick={handleConfirmBuy} className="btn-confirm-yes">
-                Co
+                Có
               </button>
               <button onClick={() => setShowConfirm(false)} className="btn-confirm-no">
-                Khong
+                Không
               </button>
             </div>
           </div>

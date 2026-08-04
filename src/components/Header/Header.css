@@ -1,6 +1,6 @@
 /* --- BỐ CỤC HEADER CHÍNH --- */
 .header-container {
-  background-color: #ee0033;
+  background-color: #3b00ee;
   color: white;
   padding: 12px 0;
   position: sticky;
@@ -218,7 +218,7 @@
 }
 
 .cart-dropdown-price {
-  color: #ee0033;
+  color: #1000ee;
   font-weight: bold;
   font-size: 14px;
 }
@@ -240,7 +240,7 @@
 .btn-cart-detail {
   width: 100%;
   padding: 12px;
-  background-color: #c42127;
+  background-color: #4421c4;
   color: white;
   border: none;
   border-radius: 6px;
@@ -251,7 +251,7 @@
 }
 
 .btn-cart-detail:hover {
-  background-color: #ee0033;
+  background-color: #4700ee;
 }
 .cursor-pointer {
   cursor: pointer;

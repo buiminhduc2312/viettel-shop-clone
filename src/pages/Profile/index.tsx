@@ -127,10 +127,10 @@ const Profile: React.FC = () => {
                   setIsEditing(true);
                 }}
               >
-                Edit Profile
+                Chỉnh sửa hồ sơ
               </button>
               <button type="button" className="profile-account-link" onClick={handleOrderHistoryNavigation}>
-                Order History
+                Lịch sử đơn hàng
               </button>
             </div>
           </div>

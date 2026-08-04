@@ -13,7 +13,12 @@ const inferCategory = (item: RawProduct) => {
 
   if (nameLower.includes("watch")) return "dong-ho-thong-minh";
   if (nameLower.includes("pad") || nameLower.includes("tab")) return "may-tinh-bang";
-  if (nameLower.includes("macbook") || nameLower.includes("thinkbook") || nameLower.includes("laptop")) return "laptop";
+  if (
+    nameLower.includes("macbook") ||
+    nameLower.includes("thinkbook") ||
+    nameLower.includes("laptop")
+  )
+    return "laptop";
 
   if (
     nameLower.includes("headphone") ||
@@ -63,6 +68,7 @@ export const normalizeProduct = (item: RawProduct): Product => {
     averageRating,
     totalReviews: item.totalReviews ?? 0,
     soldQuantity,
+    createdAt: item.createdAt,
     specifications: [
       `Thương hiệu: ${item.brand || "Đang cập nhật"}`,
       `Danh mục: ${getCategoryLabel(category)}`,

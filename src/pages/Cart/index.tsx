@@ -43,7 +43,7 @@ const Cart = () => {
       setShowConfirm(false);
       handleClearCart({ skipServerSync: true });
 
-      // Navigate user to Order History after successful checkout and hand off a toast message to that screen.
+      // Chuyển người dùng sang lịch sử đơn hàng sau khi thanh toán thành công và gửi kèm thông báo tạm thời.
       navigate("/orders", {
         state: {
           successMessage: "Đặt hàng thành công!",
@@ -61,7 +61,7 @@ const Cart = () => {
       </button>
 
       <h1 className="cart-title">
-        <ShoppingBag size={28} color="#ee0033" /> Giỏ hàng của bạn
+        <ShoppingBag size={28} color="#e6e9ef" /> Giỏ hàng của bạn
       </h1>
 
       {checkoutError && <div className="cart-inline-message error">{checkoutError}</div>}

@@ -59,11 +59,11 @@ const AdminProductFormContent = ({ mode, productId, initialFormData }: AdminProd
     <>
       <div className="admin-page-title admin-form-page-title">
         <div>
-          <h3>{mode === "edit" ? "Edit Product" : "Create Product"}</h3>
-          <p>{mode === "edit" ? `Product ID: ${productId}` : "Add a new Viettel Store product."}</p>
+          <h3>{mode === "edit" ? "Chỉnh sửa sản phẩm" : "Tạo sản phẩm"}</h3>
+          <p>{mode === "edit" ? `Mã sản phẩm: ${productId}` : "Thêm một sản phẩm mới cho Viettel Store."}</p>
         </div>
         <button type="button" className="btn-logout" onClick={() => navigate("/admin/products")}>
-          <ArrowLeft size={16} /> Back
+          <ArrowLeft size={16} /> Quay lại
         </button>
       </div>
 

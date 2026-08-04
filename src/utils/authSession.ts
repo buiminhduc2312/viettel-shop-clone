@@ -14,12 +14,9 @@ export const getAccessToken = () => {
     return null;
   }
 
-  return (
-    window.localStorage.getItem(AUTH_TOKEN_KEY) ||
-    window.localStorage.getItem(AUTH_TOKEN_LEGACY_KEY) ||
-    window.sessionStorage.getItem(AUTH_TOKEN_KEY) ||
-    window.sessionStorage.getItem(AUTH_TOKEN_LEGACY_KEY)
-  );
+  // accessToken is the canonical session credential. Do not fall back to the
+  // legacy key: otherwise removing accessToken leaves the app authenticated.
+  return window.localStorage.getItem(AUTH_TOKEN_KEY) || window.sessionStorage.getItem(AUTH_TOKEN_KEY);
 };
 
 export const clearPersistedAuth = () => {

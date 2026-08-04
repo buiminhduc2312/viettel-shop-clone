@@ -72,6 +72,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => { // Auth
   const teardownSession = useCallback(
     async (options?: { expired?: boolean; redirectToLogin?: boolean }) => {
       clearPersistedAuth();
+      OApi.http.setSecurityData(null);
       setCurrentUser(null);
       await clearAuthQueries();
       emitSessionCleared();
@@ -110,7 +111,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => { // Auth
 
   const saveUserToContext = (apiResponse: AuthenticatedUserPayload) => {
     const normalizedUser = normalizeUser(apiResponse);
-    if (!normalizedUser.email && !normalizedUser.id) {
+    if (!getAccessToken() || (!normalizedUser.email && !normalizedUser.id)) {
       return;
     }
 
@@ -133,7 +134,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => { // Auth
         return;
       }
 
-      if (event.key === AUTH_USER_KEY && event.newValue) {
+      if (event.key === AUTH_USER_KEY && event.newValue && getAccessToken()) {
         try {
           setCurrentUser(normalizeUser(JSON.parse(event.newValue)));
           return;
@@ -152,9 +153,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => { // Auth
     window.addEventListener("storage", handleStorageChange);
     window.addEventListener(AUTH_LOGOUT_EVENT, handleForcedLogout as EventListener);
 
+    // A storage event is only dispatched to other tabs. Polling also catches
+    // a same-tab accessToken deletion made manually in DevTools.
+    const tokenCheckInterval = window.setInterval(() => syncTokenState(false), 250);
+
     return () => {
       window.removeEventListener("storage", handleStorageChange);
       window.removeEventListener(AUTH_LOGOUT_EVENT, handleForcedLogout as EventListener);
+      window.clearInterval(tokenCheckInterval);
     };
   }, [currentUser, teardownSession]);
 

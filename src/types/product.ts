@@ -20,6 +20,7 @@ export interface Product {
   totalReviews?: number;
   soldQuantity?: number;
   specifications?: string[];
+  createdAt?: string;
 }
 
 export interface RawProduct {

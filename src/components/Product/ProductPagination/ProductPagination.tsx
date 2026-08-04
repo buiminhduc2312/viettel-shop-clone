@@ -112,7 +112,7 @@ const ProductPagination = ({
             onClick={() => onPageChange(item)}
             aria-current={item === currentPage ? "page" : undefined}
             style={{
-              background: item === currentPage ? "#ee0033" : "#ffffff",
+              background: item === currentPage ? "#2800ee" : "#ffffff",
               color: item === currentPage ? "#ffffff" : "#1f2937",
               border: "1px solid #d0d7e2",
               borderRadius: "8px",
@@ -126,7 +126,6 @@ const ProductPagination = ({
           </button>
         )
       )}
-
       <button
         type="button"
         onClick={onNext}

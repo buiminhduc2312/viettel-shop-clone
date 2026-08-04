@@ -29,23 +29,23 @@ const AdminLayout = () => {
   return (
     <div className="admin-container">
       <div className="admin-sidebar">
-        <h2 className="admin-sidebar-title">Admin Panel</h2>
+        <h2 className="admin-sidebar-title">Bảng quản trị</h2>
         <NavLink to="/admin/dashboard" className={({ isActive }) => `admin-menu-item${isActive ? " active" : ""}`}>
-          <BarChart3 size={20} /> Dashboard
+          <BarChart3 size={20} /> Tổng quan
         </NavLink>
         <NavLink to="/admin/products" className={({ isActive }) => `admin-menu-item${isActive ? " active" : ""}`}>
-          <Smartphone size={20} /> Products
+          <Smartphone size={20} /> Sản phẩm
         </NavLink>
         <NavLink to="/admin/orders" className={({ isActive }) => `admin-menu-item${isActive ? " active" : ""}`}>
-          <ClipboardList size={20} /> Orders
+          <ClipboardList size={20} /> Đơn hàng
         </NavLink>
       </div>
 
       <div className="admin-main-content">
         <div className="admin-header">
-          <h2>Viettel Store Admin</h2>
+          <h2>Quản trị Viettel Store</h2>
           <button onClick={handleAdminLogout} className="btn-logout">
-            Dang xuat <LogOut size={16} />
+            Đăng xuất <LogOut size={16} />
           </button>
         </div>
 
