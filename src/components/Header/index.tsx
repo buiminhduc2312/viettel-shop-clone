@@ -30,7 +30,7 @@ const Header = () => {
 
   const { currentUser, handleLogout } = useAuth();
   const { cartItems, cartCount } = useCart();
-
+  const { searchTerm, setSearchTerm } = useSearch();
   const previousAvatarRef = useRef<string | undefined>(currentUser?.avatar);
 
   const locationSearchTerm = useMemo(() => {
@@ -112,6 +112,8 @@ const Header = () => {
 
   const submitSearch = () => {
     const nextKeyword = searchTerm.trim();
+    setShowSearchSuggestions(false);
+
     const params = new URLSearchParams(location.pathname === "/products" ? location.search : "");
 
     if (nextKeyword) {
@@ -146,10 +148,61 @@ const Header = () => {
             type="text"
             placeholder="Bạn cần tìm sản phẩm nào..."
             value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
+            onFocus={() => setShowSearchSuggestions(true)}
+            onChange={(e) => {
+              setSearchTerm(e.target.value);
+              setShowSearchSuggestions(true);
+            }}
             className="header-search-input"
           />
-        </form>
+
+          {showSearchSuggestions && searchTerm.trim() && (
+    <div className="header-search-suggestions">
+      {isSuggestionLoading ? (
+        <div className="search-suggestion-loading">
+          Đang tìm kiếm...
+        </div>
+      ) : suggestions.length > 0 ? (
+        suggestions.map((product) => (
+          <button
+            key={product.id}
+            type="button"
+            className="search-suggestion-item"
+            onMouseDown={(event) => {
+              event.preventDefault();
+
+              setSearchTerm(product.name);
+              setShowSearchSuggestions(false);
+
+              navigate(`/products/${product.id}`);
+            }}
+          >
+            <div className="search-suggestion-image">
+              <img
+                src={product.image || "https://via.placeholder.com/50"}
+                alt={product.name}
+              />
+            </div>
+
+            <div className="search-suggestion-info">
+              <div className="search-suggestion-name">
+                {product.name}
+              </div>
+
+              <div className="search-suggestion-price">
+                {product.price?.toLocaleString()} đ
+              </div>
+            </div>
+          </button>
+        ))
+      ) : (
+        <div className="search-suggestion-empty">
+          Không tìm thấy sản phẩm
+        </div>
+      )}
+    </div>
+  )}
+  </form>
 
         <div className="header-actions">
           <div className="header-location">

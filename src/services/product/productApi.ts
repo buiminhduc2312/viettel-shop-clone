@@ -98,26 +98,6 @@ export const getProducts = async (params: ProductQueryParams = {}): Promise<Prod
     params: buildProductQueryParams(params),
   })) as unknown as ProductApiResponse;
 
-  export const getProductSuggestions = async (search: string): Promise<ProductListResult> => {
-    const keyword = search.trim();
-
-    if (!keyword) {
-      return {
-        items: [],
-        pagination: getFallbackPagination(0, {
-          page: 1,
-          limit: 5,
-        }),
-      };
-    }
-
-    return getProducts({
-      search: keyword,
-      page: 1,
-      limit: 5,
-    });
-  };
-
   const payload = unwrapApiResponse(response);
   const rawItems = Array.isArray(payload?.products)
     ? payload.products
@@ -175,4 +155,22 @@ export const updateProduct = async (id: string, payload: ProductWritePayload) =>
 
 export const deleteProduct = async (id: string) => {
   return axiosInstance.delete(`/products/${id}`);
+};
+
+export const getProductSuggestions = async (search: string): Promise<ProductListResult> => {
+  const keyword = search.trim();
+  if (!keyword) {
+    return {
+      items: [],
+      pagination: getFallbackPagination(0, {
+        page: 1,
+        limit: 5,
+      }),
+    };
+  }
+  return getProducts({
+    search: keyword,
+    page: 1,
+    limit: 5,
+  });
 };
