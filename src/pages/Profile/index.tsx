@@ -23,7 +23,8 @@ const Profile: React.FC = () => {
   const [avatarLoadFailed, setAvatarLoadFailed] = useState(false);
   const [hasTouchedFullName, setHasTouchedFullName] = useState(false);
 
-  const displayFullName = user?.fullName || [user?.firstName, user?.lastName].filter(Boolean).join(" ");
+  const displayFullName =
+    user?.fullName || [user?.firstName, user?.lastName].filter(Boolean).join(" ");
   const previewAvatar = isEditing ? formData.avatar : user?.avatar;
   const avatarSrc = avatarLoadFailed ? undefined : previewAvatar || undefined;
   const avatarKey = previewAvatar || "default-avatar";
@@ -51,7 +52,8 @@ const Profile: React.FC = () => {
   }, [displayFullName, user, isEditing]);
 
   if (isLoading) return <div className="profile-status">Đang tải thông tin...</div>;
-  if (isError || !user) return <div className="profile-status error">Lỗi khi tải thông tin người dùng!</div>;
+  if (isError || !user)
+    return <div className="profile-status error">Lỗi khi tải thông tin người dùng!</div>;
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -118,18 +120,11 @@ const Profile: React.FC = () => {
           <div className="profile-account-panel">
             <span className="profile-section-label">Account</span>
             <div className="profile-account-links">
-              {/* Group account shortcuts here so users can either edit identity or inspect past orders from one place. */}
               <button
                 type="button"
                 className="profile-account-link"
-                onClick={() => {
-                  setHasTouchedFullName(false);
-                  setIsEditing(true);
-                }}
+                onClick={handleOrderHistoryNavigation}
               >
-                Chỉnh sửa hồ sơ
-              </button>
-              <button type="button" className="profile-account-link" onClick={handleOrderHistoryNavigation}>
                 Lịch sử đơn hàng
               </button>
             </div>
@@ -151,7 +146,9 @@ const Profile: React.FC = () => {
               disabled={!isEditing}
               className={!isEditing ? "input-readonly" : ""}
             />
-            {isFullNameInvalid && <div className="form-validation-message">{FULL_NAME_ERROR_MESSAGE}</div>}
+            {isFullNameInvalid && (
+              <div className="form-validation-message">{FULL_NAME_ERROR_MESSAGE}</div>
+            )}
           </div>
 
           <div className="form-group">
@@ -176,7 +173,9 @@ const Profile: React.FC = () => {
                 onChange={handleInputChange}
                 placeholder="Nhập URL ảnh đại diện mới"
               />
-              <div className="profile-avatar-preview-note">Xem trước ảnh đại diện mới ở phía trên.</div>
+              <div className="profile-avatar-preview-note">
+                Xem trước ảnh đại diện mới ở phía trên.
+              </div>
             </div>
           )}
         </div>

@@ -2,7 +2,13 @@ import axiosInstance from "@/axios/interceptors";
 
 import type { ProductDocument, ProductListResponse, ProductWriteRequest } from "./types";
 import { ContentType, type HttpClient, type RequestParams } from "../httpClient";
-import type { ProductListResult, ProductPaginationMeta, ProductQueryParams, ProductWritePayload, RawProduct } from "../../types/product";
+import type {
+  ProductListResult,
+  ProductPaginationMeta,
+  ProductQueryParams,
+  ProductWritePayload,
+  RawProduct,
+} from "../../types/product";
 import { buildProductQueryParams } from "../../utils/queryBuilder";
 import { normalizeProduct } from "./productMapper";
 
@@ -92,6 +98,26 @@ export const getProducts = async (params: ProductQueryParams = {}): Promise<Prod
     params: buildProductQueryParams(params),
   })) as unknown as ProductApiResponse;
 
+  export const getProductSuggestions = async (search: string): Promise<ProductListResult> => {
+    const keyword = search.trim();
+
+    if (!keyword) {
+      return {
+        items: [],
+        pagination: getFallbackPagination(0, {
+          page: 1,
+          limit: 5,
+        }),
+      };
+    }
+
+    return getProducts({
+      search: keyword,
+      page: 1,
+      limit: 5,
+    });
+  };
+
   const payload = unwrapApiResponse(response);
   const rawItems = Array.isArray(payload?.products)
     ? payload.products
@@ -106,9 +132,16 @@ export const getProducts = async (params: ProductQueryParams = {}): Promise<Prod
     totalItems: payload?.totalItems ?? payload?.pagination?.totalItems,
     hasNext: payload?.hasNext ?? payload?.pagination?.hasNext,
     hasPrevious: payload?.hasPrevious ?? payload?.pagination?.hasPrevious,
-    hasNextPage: payload?.hasNextPage ?? payload?.pagination?.hasNextPage ?? payload?.hasNext ?? payload?.pagination?.hasNext,
+    hasNextPage:
+      payload?.hasNextPage ??
+      payload?.pagination?.hasNextPage ??
+      payload?.hasNext ??
+      payload?.pagination?.hasNext,
     hasPreviousPage:
-      payload?.hasPreviousPage ?? payload?.pagination?.hasPreviousPage ?? payload?.hasPrevious ?? payload?.pagination?.hasPrevious,
+      payload?.hasPreviousPage ??
+      payload?.pagination?.hasPreviousPage ??
+      payload?.hasPrevious ??
+      payload?.pagination?.hasPrevious,
   };
 
   return {
@@ -118,23 +151,28 @@ export const getProducts = async (params: ProductQueryParams = {}): Promise<Prod
 };
 
 export const getProductById = async (id: string) => {
-  const response = (await axiosInstance.get(`/products/${id}`)) as unknown as ProductDetailApiResponse;
+  const response = (await axiosInstance.get(
+    `/products/${id}`
+  )) as unknown as ProductDetailApiResponse;
   // Kiểm tra dữ liệu trả về từ backend ở cả hai dạng data và product.
   const rawProduct = response?.data ?? response?.product;
   return rawProduct ? normalizeProduct(rawProduct) : null;
 };
 
 export const createProduct = async (payload: ProductWritePayload) => {
-  const response = (await axiosInstance.post("/products", payload)) as unknown as { data?: RawProduct };
+  const response = (await axiosInstance.post("/products", payload)) as unknown as {
+    data?: RawProduct;
+  };
   return response?.data ? normalizeProduct(response.data) : null;
 };
 
 export const updateProduct = async (id: string, payload: ProductWritePayload) => {
-  const response = (await axiosInstance.put(`/products/${id}`, payload)) as unknown as { data?: RawProduct };
+  const response = (await axiosInstance.put(`/products/${id}`, payload)) as unknown as {
+    data?: RawProduct;
+  };
   return response?.data ? normalizeProduct(response.data) : null;
 };
 
 export const deleteProduct = async (id: string) => {
   return axiosInstance.delete(`/products/${id}`);
 };
-

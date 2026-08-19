@@ -14,6 +14,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
 import { useCart } from "../../contexts/CartContext";
 import { useSearch } from "../../contexts/SearchContext";
+import { useProductSuggestions } from "../../hooks/products/useProductSuggestions";
 
 import type { AuthenticatedUser } from "../../types/authenticatedUser";
 
@@ -23,12 +24,13 @@ const Header = () => {
   const [showCartDropdown, setShowCartDropdown] = useState(false);
   const [showUserDropdown, setShowUserDropdown] = useState(false);
   const [avatarLoadFailed, setAvatarLoadFailed] = useState(false);
+  const [showSearchSuggestions, setShowSearchSuggestions] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
 
   const { currentUser, handleLogout } = useAuth();
   const { cartItems, cartCount } = useCart();
-  const { searchTerm, setSearchTerm } = useSearch();
+
   const previousAvatarRef = useRef<string | undefined>(currentUser?.avatar);
 
   const locationSearchTerm = useMemo(() => {
@@ -52,6 +54,17 @@ const Header = () => {
       (user.email ? user.email.split("@")[0] : "Tài khoản")
     );
   };
+
+  const [debounceSearchTerm, setDebounceSearchTerm] = useState("");
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setDebounceSearchTerm(searchTerm.trim());
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [searchTerm]);
+  const { data: suggestionData, isFetching: isSuggestionLoading } =
+    useProductSuggestions(debounceSearchTerm);
+  const suggestions = suggestionData?.items ?? [];
 
   const currentAvatar = currentUser?.avatar;
   const avatarSrc = !avatarLoadFailed ? currentAvatar : undefined;

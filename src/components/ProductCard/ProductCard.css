@@ -275,7 +275,7 @@
 }
 
 .product-price {
-  color: #ee0033;
+  color: #0093ee;
   font-size: 16px;
   font-weight: bold;
   display: block;
@@ -295,8 +295,8 @@
   width: 100%;
   padding: 8px;
   background: #fff;
-  color: #ee0033;
-  border: 1px solid #ee0033;
+  color: #000cee;
+  border: 1px solid #0043ee;
   border-radius: 4px;
   display: flex;
   align-items: center;
@@ -308,6 +308,6 @@
 }
 
 .btn-add-to-cart:hover {
-  background: #ee0033;
+  background: #0034ee;
   color: #fff;
 }

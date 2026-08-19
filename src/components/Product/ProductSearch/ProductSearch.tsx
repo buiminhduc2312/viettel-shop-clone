@@ -7,7 +7,7 @@ interface ProductSearchProps {
 const ProductSearch = ({ value, onChange, onSubmit }: ProductSearchProps) => {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "10px", position: "relative" }}>
-      <label htmlFor="product-search" style={{ fontWeight: 700, color: "#1f2937" }}>
+      <label htmlFor="product-search" style={{ fontWeight: 700, color: "#00b2ee" }}>
         Tìm kiếm sản phẩm
       </label>
       <input

@@ -218,7 +218,7 @@
 }
 
 .cart-dropdown-price {
-  color: #1000ee;
+  color: #e7e6ed;
   font-weight: bold;
   font-size: 14px;
 }
@@ -352,11 +352,11 @@
 }
 
 .header-user-dropdown-item.logout {
-  color: #cc002b;
+  color: #0033cc;
 }
 
 .header-admin-dropdown-item {
-  color: #cc002b;
+  color: #0041cc;
   font-weight: 700;
 }
 
