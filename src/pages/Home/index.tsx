@@ -66,7 +66,9 @@ const Home = () => {
           <LoadingScreen text="Đang tải sản phẩm nổi bật..." />
         ) : (
           <>
-            {isFetching && <div style={{ color: "#64748b", fontSize: "14px" }}>Đang cập nhật sản phẩm...</div>}
+            {isFetching && (
+              <div style={{ color: "#64748b", fontSize: "14px" }}>Đang cập nhật sản phẩm...</div>
+            )}
 
             {featuredSections.map(({ slug, title }) => {
               const sectionProducts = (groupedProducts[slug] ?? []).slice(0, 4);
@@ -94,8 +96,10 @@ const Home = () => {
                     }}
                   >
                     <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-                      <p style={{ margin: 0, color: "#ee0033", fontWeight: 700 }}>{getCategoryLabel(slug)}</p>
-                      <h2 style={{ margin: 0, color: "#1f2937" }}>{title}</h2>
+                      <p style={{ margin: 0, color: "#e9dcdf", fontWeight: 700 }}>
+                        {getCategoryLabel(slug)}
+                      </p>
+                      <h2 style={{ margin: 0, color: "#e8eff9" }}>{title}</h2>
                     </div>
 
                     <button
@@ -105,9 +109,9 @@ const Home = () => {
                         minWidth: "128px",
                         height: "40px",
                         borderRadius: "999px",
-                        border: "1px solid #ee0033",
+                        border: "1px solid #3915ef",
                         background: "#ffffff",
-                        color: "#ee0033",
+                        color: "#2014aa",
                         fontWeight: 700,
                         cursor: "pointer",
                       }}

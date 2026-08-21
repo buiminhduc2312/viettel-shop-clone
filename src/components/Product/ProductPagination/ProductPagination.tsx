@@ -1,3 +1,4 @@
+import "./ProductPagination.css";
 interface ProductPaginationProps {
   currentPage: number;
   totalPages: number;
@@ -73,24 +74,27 @@ const ProductPagination = ({
         width: "100%",
       }}
     >
-      <button
-        type="button"
-        onClick={onPrevious}
-        disabled={currentPage === 1}
-        aria-label="Trang trước"
-        style={{
-          minWidth: "44px",
-          height: "40px",
-          borderRadius: "8px",
-          border: "1px solid #d0d7e2",
-          background: "#ffffff",
-          color: "#1f2937",
-          fontWeight: 700,
-          padding: "0 12px",
-        }}
-      >
-        &lt;
-      </button>
+      {/* ẩn nút < ở trang đầu */}
+      {currentPage > 1 && (
+        <button
+          type="button"
+          onClick={onPrevious}
+          aria-label="Trang trước"
+          style={{
+            minWidth: "44px",
+            height: "40px",
+            borderRadius: "8px",
+            border: "1px solid #d0d7e2",
+            background: "#ffffff",
+            color: "#1f2937",
+            fontWeight: 700,
+            padding: "0 12px",
+            cursor: "pointer",
+          }}
+        >
+          &lt;
+        </button>
+      )}
 
       {items.map((item, index) =>
         item === "..." ? (
@@ -120,30 +124,35 @@ const ProductPagination = ({
               height: "40px",
               fontWeight: 700,
               padding: "0 12px",
+              cursor: "pointer",
             }}
           >
             {item}
           </button>
         )
       )}
-      <button
-        type="button"
-        onClick={onNext}
-        disabled={currentPage === totalPages}
-        aria-label="Trang sau"
-        style={{
-          minWidth: "44px",
-          height: "40px",
-          borderRadius: "8px",
-          border: "1px solid #d0d7e2",
-          background: "#ffffff",
-          color: "#1f2937",
-          fontWeight: 700,
-          padding: "0 12px",
-        }}
-      >
-        &gt;
-      </button>
+
+      {/* ẩn nút > ở trang cuối cùng*/}
+      {currentPage < totalPages && (
+        <button
+          type="button"
+          onClick={onNext}
+          disabled={currentPage === totalPages}
+          aria-label="Trang sau"
+          style={{
+            minWidth: "44px",
+            height: "40px",
+            borderRadius: "8px",
+            border: "1px solid #d0d7e2",
+            background: "#ffffff",
+            color: "#1f2937",
+            fontWeight: 700,
+            padding: "0 12px",
+          }}
+        >
+          &gt;
+        </button>
+      )}
     </div>
   );
 };

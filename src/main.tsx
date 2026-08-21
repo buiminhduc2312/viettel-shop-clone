@@ -8,7 +8,7 @@ import { BrowserRouter } from "react-router-dom";
 
 import { AuthProvider } from "./contexts/AuthContext";
 import { CartProvider } from "./contexts/CartContext";
-// 1. KÉO THÊM ÔNG SEARCH VÀO
+// 1. KÉO THÊM SEARCH VÀO
 import { SearchProvider } from "./contexts/SearchContext";
 
 const queryClient = new QueryClient({

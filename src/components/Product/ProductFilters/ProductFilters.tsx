@@ -1,4 +1,9 @@
-import { PRODUCT_BRANDS, PRODUCT_CATEGORIES, PRODUCT_PRICE_RANGES, PRODUCT_STOCK_OPTIONS } from "../../../constants/product";
+import {
+  PRODUCT_BRANDS,
+  PRODUCT_CATEGORIES,
+  PRODUCT_PRICE_RANGES,
+  PRODUCT_STOCK_OPTIONS,
+} from "../../../constants/product";
 
 interface ProductFiltersProps {
   category: string;
@@ -26,7 +31,7 @@ const ProductFilters = ({
     border: "1px solid #d0d7e2",
     padding: "12px 14px",
     fontSize: "15px",
-    backgroundColor: "#ffffff",
+    backgroundColor: "#000000",
   };
 
   return (
@@ -37,7 +42,11 @@ const ProductFilters = ({
         gap: "14px",
       }}
     >
-      <select value={category} onChange={(event) => onCategoryChange(event.target.value)} style={filterBaseStyle}>
+      <select
+        value={category}
+        onChange={(event) => onCategoryChange(event.target.value)}
+        style={filterBaseStyle}
+      >
         {PRODUCT_CATEGORIES.map((option) => (
           <option key={option.value} value={option.value}>
             {option.label}
@@ -45,7 +54,11 @@ const ProductFilters = ({
         ))}
       </select>
 
-      <select value={brand} onChange={(event) => onBrandChange(event.target.value)} style={filterBaseStyle}>
+      <select
+        value={brand}
+        onChange={(event) => onBrandChange(event.target.value)}
+        style={filterBaseStyle}
+      >
         {PRODUCT_BRANDS.map((option) => (
           <option key={option.value} value={option.value}>
             {option.label}
@@ -65,7 +78,11 @@ const ProductFilters = ({
         ))}
       </select>
 
-      <select value={stock} onChange={(event) => onStockChange(event.target.value as "" | "in" | "out")} style={filterBaseStyle}>
+      <select
+        value={stock}
+        onChange={(event) => onStockChange(event.target.value as "" | "in" | "out")}
+        style={filterBaseStyle}
+      >
         {PRODUCT_STOCK_OPTIONS.map((option) => (
           <option key={option.value} value={option.value}>
             {option.label}

@@ -175,9 +175,9 @@ const ProductsPage = () => {
       }}
     >
       <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-        <p style={{ margin: 0, color: "#00b2ee", fontWeight: 700 }}>Danh mục sản phẩm</p>
-        <h1 style={{ margin: 0, fontSize: "36px", color: "#00b2ee" }}>Tìm kiếm sản phẩm phù hợp</h1>
-        <p style={{ margin: 0, color: "#00b2ee" }}>
+        <p style={{ margin: 0, color: "#e8f1f4", fontWeight: 700 }}>Danh mục sản phẩm</p>
+        <h1 style={{ margin: 0, fontSize: "36px", color: "#f4f7f7" }}>Tìm kiếm sản phẩm phù hợp</h1>
+        <p style={{ margin: 0, color: "#f1f6f8" }}>
           Tìm theo tên, lọc theo danh mục, thương hiệu, giá và trạng thái tồn kho.
         </p>
       </div>

@@ -7,7 +7,7 @@
 
 .product-section-title {
   font-size: 24px;
-  color: #ffffff; /* Chữ màu trắng trên nền đen */
+  color: #fefcfc; /* Chữ màu trắng trên nền đen */
   margin-bottom: 20px;
   text-transform: uppercase;
   font-weight: bold;
@@ -36,14 +36,14 @@
 .product-card:hover {
   transform: translateY(-5px);
   box-shadow: 0 4px 15px rgba(255, 255, 255, 0.1);
-  border-color: #ee4d2d; /* Đổi viền sang đỏ khi di chuột vào */
+  border-color: #2908ab; /* Đổi viền sang đỏ khi di chuột vào */
 }
 
 /* KHU VỰC ẢNH: Ép tất cả ảnh cao đúng 250px, không bị méo */
 .product-image-box {
   width: 100%;
   height: 250px;
-  background-color: #ffffff; /* Ảnh thường có nền trắng, lót nền trắng cho đẹp */
+  background-color: #020202; /* Ảnh thường có nền trắng, lót nền trắng cho đẹp */
   display: flex;
   align-items: center;
   justify-content: center;
@@ -83,11 +83,11 @@
 }
 
 .product-name:hover {
-  color: #ee4d2d;
+  color: #4c27e3;
 }
 
 .product-price {
-  color: #ee4d2d; /* Màu đỏ nổi bật */
+  color: #2108df; /* Màu đỏ nổi bật */
   font-weight: 700;
   font-size: 16px;
   margin-bottom: 10px;
@@ -107,7 +107,7 @@
 }
 
 .btn-add-to-cart:hover {
-  background-color: #ee4d2d;
-  border-color: #ee4d2d;
+  background-color: #3717ea;
+  border-color: #0c27f4;
   color: #ffffff;
 }

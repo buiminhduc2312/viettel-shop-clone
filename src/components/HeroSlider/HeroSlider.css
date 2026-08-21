@@ -1,4 +1,3 @@
-
 /* src/components/HeroSlider.css */
 
 .slider-container {
@@ -13,10 +12,14 @@
 }
 
 @media (min-width: 768px) {
-  .slider-container { height: 220px; }
+  .slider-container {
+    height: 220px;
+  }
 }
 @media (min-width: 1024px) {
-  .slider-container { height: 280px; }
+  .slider-container {
+    height: 280px;
+  }
 }
 
 .slider-track {
@@ -44,7 +47,9 @@
   border: none;
   cursor: pointer;
   opacity: 0;
-  transition: opacity 0.3s, background-color 0.2s;
+  transition:
+    opacity 0.3s,
+    background-color 0.2s;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -55,11 +60,15 @@
 }
 
 .slider-nav-btn:hover {
-  background-color: #ee0033;
+  background-color: #00e6ee;
 }
 
-.btn-prev { left: 16px; }
-.btn-next { right: 16px; }
+.btn-prev {
+  left: 16px;
+}
+.btn-next {
+  right: 16px;
+}
 
 .slider-dots {
   position: absolute;

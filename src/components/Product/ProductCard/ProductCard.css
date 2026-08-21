@@ -1,5 +1,5 @@
 .product-card-v2 {
-  background: #ffffff;
+  background: #3d3c3c;
   border-radius: 14px;
   box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
   overflow: hidden;
@@ -13,12 +13,12 @@
 
 .product-card-v2:hover {
   transform: translateY(-4px);
-  box-shadow: 0 16px 28px rgba(15, 23, 42, 0.12);
+  box-shadow: 0 16px 28px rgba(7, 10, 17, 0.12);
 }
 
 .product-card-v2-image-container {
   position: relative;
-  background: linear-gradient(180deg, #f8fafc 0%, #eef2f7 100%);
+  background: linear-gradient(180deg, #0e0e0e 0%, #0b0b0b 100%);
   padding: 18px;
   display: flex;
   justify-content: center;
@@ -37,7 +37,7 @@
   position: absolute;
   top: 16px;
   left: 16px;
-  background: #ee0033;
+  background: #3000ee;
   color: #ffffff;
   font-size: 12px;
   font-weight: 700;
@@ -57,7 +57,7 @@
   font-size: 17px;
   line-height: 1.4;
   margin: 0;
-  color: #1f2937;
+  color: #f8f9fb;
 }
 
 .product-card-v2-prices {
@@ -69,12 +69,12 @@
 .product-card-v2-price {
   font-size: 18px;
   font-weight: 700;
-  color: #ee0033;
+  color: #ececf0;
 }
 
 .product-card-v2-old-price {
   font-size: 14px;
-  color: #94a3b8;
+  color: #e9eaeb;
   text-decoration: line-through;
 }
 
@@ -112,7 +112,7 @@
   margin-top: auto;
   border: none;
   border-radius: 10px;
-  background: #ee0033;
+  background: #0b099b;
   color: #ffffff;
   font-weight: 700;
   padding: 12px 14px;
